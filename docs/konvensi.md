@@ -49,7 +49,7 @@ Strategi imbalance: `none`, `cw` (class_weight="balanced"), dan `smote`. KNN tid
 
 Pipeline selalu memiliki tiga step bernama `scaler`, `sampler`, dan `clf`. Step yang tidak dipakai diisi `"passthrough"`. Karena nama step tetap, semua grid hyperparameter memakai prefix `clf__`, misalnya `clf__C` atau `clf__max_depth`. SMOTE berada di dalam pipeline sehingga hanya diterapkan pada fold training.
 
-Tuning memakai `GridSearchCV` dengan `scoring="f1_macro"` dan `cv=get_cv("strat")`. Agar adil, setiap model dibatasi sekitar 50 kombinasi hyperparameter.
+Tuning dilakukan lewat `evaluate.tune()` (GridSearchCV dengan `scoring="f1_macro"` dan `cv=get_cv("strat")`), sehingga semua model di-tuning dengan cara yang sama. Agar adil, setiap model dibatasi sekitar 50 kombinasi hyperparameter.
 
 ## 5. Metrik
 
@@ -93,15 +93,20 @@ Semua huruf kecil kecuali kode skenario (A/B/C/D). Gunakan garis bawah, bukan sp
 
 ## 8. Kepemilikan file
 
-| File | Pemilik |
+Setiap file hanya diedit satu orang. Anggota lain boleh memanggil fungsinya atau membaca hasilnya; kalau butuh perubahan, minta ke pemiliknya.
+
+| Anggota | File |
 |---|---|
-| `src/config.py` | Bersama (perubahan lewat diskusi) |
-| `src/data.py`, `src/features.py`, `src/pipeline.py` | Anggota 1 |
-| `src/evaluate.py` | Anggota 6 |
-| `src/models.py` | Anggota 3 (lr, knn), Anggota 4 (svm, dt), Anggota 5 (rf, xgb) |
-| `src/interpret.py` | Anggota 5 |
+| 1 | `src/config.py`, `src/data.py`, `src/features.py`, `src/pipeline.py`, notebook 01, 03, 04d, `README.md`, `data/README.md`, `docs/konvensi.md`, `requirements.txt`, `.gitignore` |
+| 2 | Notebook 02 dan 06d, `docs/kamus_variabel.md`, slide final di `reports/slides/` |
+| 3 | `src/linear.py` (lr, knn), notebook 04a dan 06a, `docs/meeting_notes.md` |
+| 4 | `src/kernel_tree.py` (svm, dt), notebook 04b dan 06b |
+| 5 | `src/ensemble.py` (rf, xgb, permutation importance, SHAP), notebook 04c dan 06c |
+| 6 | `src/evaluate.py`, notebook 05a dan 05b, `docs/literature_review.md`, laporan di `reports/final-report/` |
 
 Nama fungsi, parameter, dan bentuk output di setiap file adalah kontrak. Isi fungsi boleh diubah pemiliknya kapan saja, tetapi kontraknya hanya boleh diubah lewat diskusi.
+
+Tabel importance hasil interpretasi memakai pola `imp_{method}_{model}_{scenario}_{imbalance}.csv` dengan kolom `model, scenario, imbalance, method, class_name, feature, importance` (method: coef, mdi, perm, shap).
 
 ## 9. Lingkungan
 

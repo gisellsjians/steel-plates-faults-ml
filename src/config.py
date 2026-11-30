@@ -1,9 +1,11 @@
 """
 Konfigurasi bersama project Steel Plates Faults.
 
+Pemilik: Anggota 1. Anggota lain hanya MEMBACA file ini; usulan perubahan
+disampaikan lewat grup, lalu Anggota 1 yang mengeditnya.
+
 SEMUA notebook dan modul WAJIB mengambil seed, path, daftar fitur, kode model,
 dan format hasil dari file ini. Jangan menulis ulang nilai-nilai ini di notebook.
-Perubahan pada file ini harus disepakati di grup terlebih dahulu.
 """
 from pathlib import Path
 
@@ -122,3 +124,15 @@ TEST_PATTERN = "{kind}_{model}_{scenario}_{imbalance}.csv"              # kind: 
 PARAMS_PATTERN = "params_{model}_{scenario}_{imbalance}.json"
 MODEL_PATTERN = "{model}_{scenario}_{imbalance}.joblib"
 FIGURE_PATTERN = "fig{notebook:02d}_{description}.png"
+
+# Tabel importance hasil interpretasi (satu baris = satu fitur untuk satu kelas)
+#   method: coef (koefisien LR), mdi (importance DT/RF), perm (permutation), shap
+#   results/tables/imp_shap_xgb_B_smote.csv
+IMP_PATTERN = "imp_{method}_{model}_{scenario}_{imbalance}.csv"
+IMP_COLUMNS = ["model", "scenario", "imbalance", "method", "class_name", "feature", "importance"]
+# class_name diisi "all" untuk importance yang tidak dihitung per kelas
+
+# File yang menyediakan model untuk setiap kode
+MODEL_OWNER_MODULE = {"lr": "linear", "knn": "linear",
+                      "svm": "kernel_tree", "dt": "kernel_tree",
+                      "rf": "ensemble", "xgb": "ensemble"}

@@ -19,6 +19,20 @@ def get_cv(cv_type: str = "strat", repeats: int = 1):
     raise NotImplementedError
 
 
+def tune(pipe, param_grid: dict, X, y, *, model: str, scenario: str, imbalance: str):
+    """Hyperparameter tuning yang sama untuk semua model.
+
+    GridSearchCV(pipe, param_grid, scoring=config.PRIMARY_METRIC, cv=get_cv("strat"), n_jobs=-1).
+    Parameter terbaik disimpan ke config.RESULTS_TABLES / config.PARAMS_PATTERN.
+    Untuk xgb + cw, sample_weight seimbang diberikan saat fit.
+
+    Returns
+    -------
+    (best_params dict berprefix "clf__", DataFrame cv_results_)
+    """
+    raise NotImplementedError
+
+
 def compute_metrics(y_true, y_pred, y_proba) -> tuple[dict, pd.DataFrame]:
     """Menghitung config.METRICS dan metrik per kelas.
 
