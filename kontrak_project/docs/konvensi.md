@@ -1,0 +1,117 @@
+# Konvensi Project
+
+Dokumen ini berisi keputusan bersama yang wajib diikuti semua anggota. Nilai-nilainya tersimpan di `src/config.py`. Perubahan harus disepakati di grup terlebih dahulu.
+
+## 1. Reproducibility dan pembagian data
+
+| Keputusan | Nilai | Alasan |
+|---|---|---|
+| Random seed | `42` | Dipakai di split, CV, SMOTE, dan semua model agar hasil bisa diulang |
+| Split | Stratified 80:20 | Kelas terkecil (Dirtiness, 55 data) masih mendapat sekitar 11 data di test set |
+| Pembuatan test set | Sekali, oleh Anggota 1, lalu di-commit | Semua anggota memakai baris yang persis sama |
+| CV untuk tuning | Stratified 5-fold | Cukup stabil untuk 1.552 data training dan tidak terlalu berat |
+| CV untuk evaluasi akhir | Stratified 5-fold × 3 ulangan (15 skor) | Memberi rata-rata ± standar deviasi yang lebih andal dan memungkinkan uji statistik antar model |
+| CV berbasis grup | StratifiedGroupKFold 5-fold | Grup = kombinasi jenis baja, tebal pelat, dan Length_of_Conveyer, untuk menguji apakah performa terlalu optimis |
+
+Data test hanya disentuh sekali di notebook 05 oleh Anggota 6.
+
+## 2. Target
+
+Target disimpan sebagai integer 0–6 di kolom `target`, dengan urutan mengikuti kolom asli UCI: Pastry, Z_Scratch, K_Scatch, Stains, Dirtiness, Bumps, Other_Faults. Nama kelas tersedia di kolom `target_name` untuk grafik. Integer dipakai karena XGBoost mewajibkannya, dan urutan tetap membuat semua confusion matrix bisa dibandingkan langsung. Ejaan `K_Scatch` dipertahankan sesuai dataset asli.
+
+## 3. Skenario fitur
+
+`TypeOfSteel_A400` selalu dibuang karena komplemen sempurna dari `TypeOfSteel_A300`.
+
+| Skenario | Jumlah fitur | Isi | Status |
+|---|---|---|---|
+| A | 26 | Semua fitur | Wajib |
+| B | 19 | Ciri fisik cacat: ukuran, luminositas, bentuk, posisi relatif | Wajib |
+| C | 3 | Konteks produksi: jenis baja, tebal pelat, Length_of_Conveyer | Wajib |
+| D | 23 | B + koordinat absolut (X/Y Minimum/Maximum) | Opsional, hanya untuk model terbaik |
+
+Koordinat absolut tidak dimasukkan ke skenario B karena nilainya bergantung pada lebar pelat dan posisi sepanjang gulungan, bukan pada cacatnya. Posisi relatif tetap terwakili lewat `Edges_Index` (jarak ke tepi pelat) dan `Outside_X_Index` (lebar cacat relatif terhadap lebar pelat). Uji awal dengan Random Forest menunjukkan koordinat absolut menaikkan Macro-F1 dari sekitar 0,65 menjadi 0,73, jadi pengaruhnya cukup besar untuk dianalisis tersendiri di skenario D.
+
+Catatan: `Edges_Index` dan `Outside_X_Index` memakai Length_of_Conveyer sebagai penyebut, sehingga masih membawa sedikit informasi lebar pelat. Hal ini ditulis sebagai keterbatasan.
+
+## 4. Model, imbalance, dan pipeline
+
+| Kode | Model | Scaling |
+|---|---|---|
+| `lr` | Logistic Regression | RobustScaler |
+| `knn` | KNN | RobustScaler |
+| `svm` | SVM (RBF) | RobustScaler |
+| `dt` | Decision Tree | Tidak |
+| `rf` | Random Forest | Tidak |
+| `xgb` | XGBoost | Tidak |
+
+Strategi imbalance: `none`, `cw` (class_weight="balanced"), dan `smote`. KNN tidak punya class_weight, jadi kombinasi `knn` + `cw` tidak dijalankan. Untuk XGBoost, `cw` diterapkan lewat sample_weight.
+
+Pipeline selalu memiliki tiga step bernama `scaler`, `sampler`, dan `clf`. Step yang tidak dipakai diisi `"passthrough"`. Karena nama step tetap, semua grid hyperparameter memakai prefix `clf__`, misalnya `clf__C` atau `clf__max_depth`. SMOTE berada di dalam pipeline sehingga hanya diterapkan pada fold training.
+
+Tuning memakai `GridSearchCV` dengan `scoring="f1_macro"` dan `cv=get_cv("strat")`. Agar adil, setiap model dibatasi sekitar 50 kombinasi hyperparameter.
+
+## 5. Metrik
+
+Metrik utama untuk tuning dan pemilihan model adalah **Macro-F1**, karena memberi bobot sama pada setiap kelas sehingga kelas minoritas tidak tenggelam oleh Other_Faults.
+
+Metrik yang selalu dilaporkan: accuracy, balanced_accuracy, f1_macro, precision_macro, recall_macro, dan roc_auc_ovr (macro, one-vs-rest). Metrik per kelas (precision, recall, F1, support) disimpan di tabel terpisah.
+
+## 6. Format tabel hasil
+
+Semua tabel dibuat lewat `evaluate.py`, jangan disusun manual.
+
+Tabel skor (`cv_...` dan `test_...`), satu baris per fold:
+
+```
+model, scenario, imbalance, cv_type, split, repeat, fold,
+accuracy, balanced_accuracy, f1_macro, precision_macro, recall_macro, roc_auc_ovr, fit_time_s
+```
+
+Tabel per kelas (`cvclass_...` dan `testclass_...`), satu baris per kelas per fold:
+
+```
+model, scenario, imbalance, cv_type, split, repeat, fold,
+class_name, precision, recall, f1, support
+```
+
+Format panjang ini dipilih agar semua file bisa digabung dengan `pd.concat` dan diringkas dengan `groupby` tanpa penyesuaian.
+
+## 7. Penamaan file
+
+| Jenis | Pola | Contoh |
+|---|---|---|
+| Skor CV | `cv_{model}_{skenario}_{imbalance}_{cv_type}.csv` | `cv_rf_B_smote_strat.csv` |
+| Skor CV per kelas | `cvclass_{...}.csv` | `cvclass_rf_B_smote_strat.csv` |
+| Skor test | `test_{model}_{skenario}_{imbalance}.csv` | `test_rf_B_smote.csv` |
+| Skor test per kelas | `testclass_{...}.csv` | `testclass_rf_B_smote.csv` |
+| Hyperparameter terbaik | `params_{model}_{skenario}_{imbalance}.json` | `params_rf_B_smote.json` |
+| Model tersimpan | `{model}_{skenario}_{imbalance}.joblib` | `rf_B_smote.joblib` |
+| Grafik | `fig{nomor notebook}_{deskripsi}.png` | `fig06_shap_stains_xgb_B.png` |
+
+Semua huruf kecil kecuali kode skenario (A/B/C/D). Gunakan garis bawah, bukan spasi atau tanda hubung.
+
+## 8. Kepemilikan file
+
+| File | Pemilik |
+|---|---|
+| `src/config.py` | Bersama (perubahan lewat diskusi) |
+| `src/data.py`, `src/features.py`, `src/pipeline.py` | Anggota 1 |
+| `src/evaluate.py` | Anggota 6 |
+| `src/models.py` | Anggota 3 (lr, knn), Anggota 4 (svm, dt), Anggota 5 (rf, xgb) |
+| `src/interpret.py` | Anggota 5 |
+
+Nama fungsi, parameter, dan bentuk output di setiap file adalah kontrak. Isi fungsi boleh diubah pemiliknya kapan saja, tetapi kontraknya hanya boleh diubah lewat diskusi.
+
+## 9. Lingkungan
+
+Gunakan Python 3.11 atau 3.12 dan instal library dari `requirements.txt` (versi sudah diuji kompatibel bersama). Disarankan memakai virtual environment:
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate          # Windows
+source .venv/bin/activate       # Mac/Linux
+pip install -r requirements.txt
+```
+
+Notebook mengimpor modul dengan `from src import config, data, evaluate`. Jalankan Jupyter dari root repo, atau tambahkan root repo ke `sys.path` di sel pertama notebook.
