@@ -120,3 +120,21 @@ pip install -r requirements.txt
 ```
 
 Notebook mengimpor modul dengan `from src import config, data, evaluate`. Jalankan Jupyter dari root repo, atau tambahkan root repo ke `sys.path` di sel pertama notebook.
+
+## 10. Keputusan teknis fondasi
+
+Hal-hal berikut tidak tertulis di kontrak fungsi, tetapi memengaruhi cara anggota lain memakai fondasi.
+
+| Keputusan | Alasan |
+|---|---|
+| `make_split()` tidak menimpa `train.csv`/`test.csv` jika isinya akan berbeda; jika sama, tidak terjadi apa-apa | Split hanya boleh ada satu versi. Menjalankan ulang notebook 01 tetap aman |
+| `train.csv`/`test.csv` tidak menyimpan index asli baris | Mengikuti kontrak (kolom sama dengan `load_raw()`); kebocoran dicek lewat irisan index sebelum disimpan dan irisan baris sesudahnya |
+| Outlier tidak dibuang | Nilai ekstrem luas/luminositas adalah ciri cacat besar. RobustScaler dipakai untuk lr/knn/svm; model pohon tidak sensitif skala |
+| `load_raw()` mengganti nama `K_Scratch` menjadi `K_Scatch` jika ada | Jaga-jaga jika ada yang memakai salinan dataset non-UCI (mis. Kaggle) |
+| `load_split()` dan `load_groups()` menjalankan assert ringan setiap dipanggil | Jumlah baris (1.552/389), jumlah fitur sesuai skenario, dan target tidak ikut menjadi fitur |
+| `get_features()` dan `get_param_grid()` mengembalikan salinan | Mengubah daftar/grid di notebook tidak ikut mengubah `config.py` atau file pemodel |
+| `get_param_grid()` menolak kunci tanpa prefix `clf__` | Kesalahan nama parameter langsung terlihat, bukan diam-diam diabaikan GridSearchCV |
+| `build_pipeline()` memasang `class_weight="balanced"` dulu, baru `params` | Jika suatu saat `class_weight` ikut di-tuning, nilai hasil tuning yang berlaku |
+| `src/dev_stubs.py` (model cadangan) hanya untuk notebook 03 | Uji pipeline bisa jalan sebelum `linear.py`/`kernel_tree.py`/`ensemble.py` selesai. Tidak boleh dipakai untuk hasil laporan |
+| Tabel deskriptif notebook 01 diberi awalan `data_` | `data_verifikasi_rumus.csv`, `data_outlier_iqr.csv`, `data_proporsi_kelas.csv`; tidak bentrok dengan pola `cv_/test_/params_/imp_` |
+| Label grup produksi dibuat dari data train saja di `load_groups()` | Grup hanya dipakai untuk CV di data train; data test tidak disentuh |
