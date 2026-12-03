@@ -11,10 +11,16 @@ Contoh:
     with dev_stubs.use_stub_models():
         pipe = pipeline.build_pipeline("svm", "smote")
 """
+from __future__ import annotations
+
 from contextlib import contextmanager
 
 from src import config
 from src import pipeline
+
+# File pemodel dianggap "belum siap" jika masih raise NotImplementedError, atau gagal
+# diimpor (mis. TypeError karena anotasi `int | None` dijalankan di Python 3.9).
+_NOT_READY = (NotImplementedError, ImportError, TypeError, SyntaxError)
 
 
 def stub_get_model(model_code: str):
@@ -47,8 +53,8 @@ def model_source(model_code: str) -> str:
         # Langsung ke file pemodel, tidak lewat pipeline.get_model yang mungkin sedang di-patch
         pipeline._owner_module(model_code).get_model(model_code)
         return "asli"
-    except NotImplementedError:
-        return "stub"
+    except _NOT_READY as e:
+        return "stub" if isinstance(e, NotImplementedError) else f"stub ({type(e).__name__} saat impor)"
 
 
 @contextmanager
@@ -60,7 +66,7 @@ def use_stub_models():
     def patched(model_code: str):
         try:
             return original(model_code)
-        except NotImplementedError:
+        except _NOT_READY:
             return stub_get_model(model_code)
 
     pipeline.get_model = patched

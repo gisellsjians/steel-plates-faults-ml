@@ -2,6 +2,8 @@
 Pemilik: Anggota 1. Anggota lain hanya MEMANGGIL fungsi di sini, tidak mengedit.
 Nama fungsi, parameter, dan bentuk output adalah kontrak; jangan diubah tanpa diskusi.
 """
+from __future__ import annotations
+
 import pandas as pd
 from sklearn.model_selection import train_test_split
 

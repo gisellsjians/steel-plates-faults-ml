@@ -1,6 +1,8 @@
 """
 Pemilik: Anggota 1. Anggota lain hanya MEMANGGIL fungsi di sini, tidak mengedit.
 """
+from __future__ import annotations
+
 import copy
 import importlib
 

@@ -1,0 +1,8 @@
+target_name,train_n,test_n,train_%,test_%,selisih_%
+Pastry,126,32,8.12,8.23,0.11
+Z_Scratch,152,38,9.79,9.77,0.02
+K_Scatch,313,78,20.17,20.05,0.12
+Stains,58,14,3.74,3.6,0.14
+Dirtiness,44,11,2.84,2.83,0.01
+Bumps,321,81,20.68,20.82,0.14
+Other_Faults,538,135,34.66,34.7,0.04

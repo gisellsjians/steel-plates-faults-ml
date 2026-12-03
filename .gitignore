@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.python-version
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Model tersimpan bisa besar; commit hanya jika disepakati
+results/models/*.joblib
+
+# Rahasia lokal
+.env
+
+# CATATAN: data/raw/ dan data/processed/ SENGAJA tidak di-ignore.
+# Semua anggota harus memakai train.csv/test.csv yang persis sama.

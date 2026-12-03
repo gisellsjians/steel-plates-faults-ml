@@ -97,7 +97,7 @@ Setiap file hanya diedit satu orang. Anggota lain boleh memanggil fungsinya atau
 
 | Anggota | File |
 |---|---|
-| 1 | `src/config.py`, `src/data.py`, `src/features.py`, `src/pipeline.py`, notebook 01, 03, 04d, `README.md`, `data/README.md`, `docs/konvensi.md`, `requirements.txt`, `.gitignore` |
+| 1 | `src/config.py`, `src/data.py`, `src/features.py`, `src/pipeline.py`, `src/dev_stubs.py`, notebook 01, 03, 04d, `README.md`, `data/README.md`, `docs/konvensi.md`, `requirements.txt`, `.gitignore` |
 | 2 | Notebook 02 dan 06d, `docs/kamus_variabel.md`, slide final di `reports/slides/` |
 | 3 | `src/linear.py` (lr, knn), notebook 04a dan 06a, `docs/meeting_notes.md` |
 | 4 | `src/kernel_tree.py` (svm, dt), notebook 04b dan 06b |
@@ -121,7 +121,7 @@ pip install -r requirements.txt
 
 Notebook mengimpor modul dengan `from src import config, data, evaluate`. Jalankan Jupyter dari root repo, atau tambahkan root repo ke `sys.path` di sel pertama notebook.
 
-## 10. Keputusan teknis fondasi
+## 10. Keputusan teknis fondasi (Anggota 1)
 
 Hal-hal berikut tidak tertulis di kontrak fungsi, tetapi memengaruhi cara anggota lain memakai fondasi.
 

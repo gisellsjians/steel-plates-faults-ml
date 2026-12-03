@@ -1,0 +1,14 @@
+variabel,rumus,selisih_maks,n_selisih_gt_tol,status
+Edges_Index,"2·min(X_Minimum, L − X_Maximum) / L",5.493372606774072e-05,0.0,terverifikasi
+Empty_Index,1 − Pixels_Areas / (ΔX·ΔY),5.495544644484873e-05,0.0,terverifikasi
+Square_Index,"min(ΔX, ΔY) / max(ΔX, ΔY)",5.496183206110672e-05,0.0,terverifikasi
+Outside_X_Index,ΔX / L,5.478645066273914e-05,0.0,terverifikasi
+Edges_X_Index,ΔX / X_Perimeter,5.486725663716996e-05,0.0,terverifikasi
+Edges_Y_Index,ΔY / Y_Perimeter,5.480607082630762e-05,0.0,terverifikasi
+Orientation_Index,"(ΔY − ΔX) / max(ΔX, ΔY)",5.4929577464779555e-05,0.0,terverifikasi
+Outside_Global_Index,"1 jika ΔY>ΔX, 0 jika ΔX>ΔY, 0,5 jika sama",0.0,0.0,terverifikasi
+Luminosity_Index,(Sum_of_Luminosity / Pixels_Areas − 128) / 128,5.492719903932297e-05,0.0,terverifikasi
+LogOfAreas,log10(Pixels_Areas),5.499859321256295e-05,0.0,terverifikasi
+Log_X_Index,log10(ΔX),5.360095282891386e-05,0.0,terverifikasi
+Log_Y_Index,log10(ΔY),5.386105575411193e-05,0.0,terverifikasi
+SigmoidOfAreas,sigmoid dari luas (rumus persis tidak diketahui),,,interpretasi
