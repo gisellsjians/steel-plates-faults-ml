@@ -1,0 +1,16 @@
+model,scenario,imbalance,best_params,best_score
+lr,A,none,{'clf__C': 1},0.7268807477070591
+lr,A,cw,{'clf__C': 10},0.6684668392366012
+lr,A,smote,{'clf__C': 1},0.6797960669008787
+lr,B,none,{'clf__C': 100},0.6154776536283684
+lr,B,cw,{'clf__C': 100},0.5778943695525006
+lr,B,smote,{'clf__C': 100},0.5873395462477211
+lr,C,none,{'clf__C': 100},0.34065625756485585
+lr,C,cw,{'clf__C': 0.1},0.5200265617436846
+lr,C,smote,{'clf__C': 0.01},0.5461624186901034
+knn,A,none,"{'clf__n_neighbors': 3, 'clf__weights': 'distance'}",0.7498855314285169
+knn,A,smote,"{'clf__n_neighbors': 3, 'clf__weights': 'distance'}",0.7504776693597568
+knn,B,none,"{'clf__n_neighbors': 7, 'clf__weights': 'distance'}",0.6120173527144438
+knn,B,smote,"{'clf__n_neighbors': 3, 'clf__weights': 'distance'}",0.5799211099930718
+knn,C,none,"{'clf__n_neighbors': 15, 'clf__weights': 'distance'}",0.7012390625026825
+knn,C,smote,"{'clf__n_neighbors': 9, 'clf__weights': 'distance'}",0.6931349403546987
