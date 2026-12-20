@@ -1,7 +1,3 @@
-"""
-Pemilik: Anggota 5. Model rf & xgb, permutation importance (untuk semua model),
-dan SHAP. Anggota lain hanya MEMANGGIL fungsi di sini, tidak mengedit.
-"""
 from __future__ import annotations
 
 import numpy as np
@@ -273,13 +269,60 @@ def shap_per_class(pipe, X, *, model: str, scenario: str, imbalance: str) -> pd.
     Tidak ada baris class_name="all"; rata-rata antar kelas dihitung di notebook 06d.
     """
     sv, Xt = shap_values_3d(pipe, X, model=model)
+    return shap_summary(sv, Xt.columns, model=model, scenario=scenario, imbalance=imbalance)
+
+
+def shap_summary(sv: np.ndarray, columns, *, model: str, scenario: str,
+                 imbalance: str) -> pd.DataFrame:
+    """Ringkas nilai SHAP mentah (n, f, n_kelas) dari shap_values_3d() menjadi
+    rata-rata |SHAP| per kelas per fitur (format sama dengan shap_per_class).
+    Dipakai di 06c agar SHAP RF (lambat) tidak dihitung dua kali untuk tabel dan plot.
+    """
     mean_abs = np.abs(sv).mean(axis=0)              # (n_fitur, n_kelas)
     parts = [
-        _imp_frame(Xt.columns, mean_abs[:, k], model=model, scenario=scenario,
+        _imp_frame(columns, mean_abs[:, k], model=model, scenario=scenario,
                    imbalance=imbalance, method="shap", class_name=cls)
         for k, cls in enumerate(config.CLASS_NAMES)
     ]
     return _check_imp(pd.concat(parts, ignore_index=True))
+
+
+def shap_group_share(df_shap: pd.DataFrame,
+                     feature_groups: dict[str, list[str]] | None = None) -> pd.DataFrame:
+    """Porsi |SHAP| tiap kelompok fitur per kelas (jumlah tiap baris = 1).
+
+    df_shap : output shap_per_class/shap_summary untuk SATU model-skenario-imbalance.
+    Returns DataFrame index = class_name (urutan config.CLASS_NAMES), kolom = kelompok.
+    Porsi dihitung dari rata-rata |SHAP| sehingga satuan rf (probabilitas) dan xgb
+    (log-odds) tidak masalah: yang dibandingkan proporsi, bukan besaran.
+    """
+    if feature_groups is None:
+        feature_groups = default_feature_groups(df_shap["feature"].unique())
+    lookup = {f: g for g, feats in feature_groups.items() for f in feats}
+    d = df_shap.assign(group=df_shap["feature"].map(lookup).fillna("lainnya"))
+    tab = d.pivot_table(index="class_name", columns="group", values="importance", aggfunc="sum")
+    tab = tab.div(tab.sum(axis=1), axis=0)
+    cols = [g for g in feature_groups if g in tab.columns] + \
+           [c for c in tab.columns if c not in feature_groups]
+    return tab.reindex(index=config.CLASS_NAMES, columns=cols)
+
+
+def mdi_importance(pipe, *, model: str, scenario: str, imbalance: str) -> pd.DataFrame:
+    """MDI (mean decrease in impurity) dari RandomForest yang SUDAH di-fit.
+
+    Catatan: MDI dihitung di data training (bukan held-out) dan bias ke fitur kontinu
+    berkardinalitas tinggi, sehingga fitur konteks yang diskret (TypeOfSteel biner,
+    24 nilai tebal) cenderung diremehkan. Pakai hanya sebagai pembanding perm/SHAP.
+    Returns DataFrame kolom config.IMP_COLUMNS, method="mdi", class_name="all".
+    """
+    if model != "rf":
+        raise ValueError("mdi_importance hanya untuk rf")
+    clf = pipe.named_steps[config.STEP_CLF]
+    cols = getattr(clf, "feature_names_in_", None)
+    if cols is None:
+        raise ValueError("Pipe belum di-fit dengan DataFrame (nama fitur tidak tersedia)")
+    return _imp_frame(cols, clf.feature_importances_, model=model, scenario=scenario,
+                      imbalance=imbalance, method="mdi")
 
 
 def shap_direction(pipe, X, *, model: str, scenario: str, imbalance: str,

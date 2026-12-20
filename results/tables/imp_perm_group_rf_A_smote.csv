@@ -1,0 +1,4 @@
+model,scenario,imbalance,method,class_name,feature,importance
+rf,A,smote,perm_group,all,konteks,0.19130763956166816
+rf,A,smote,perm_group,all,posisi_absolut,0.11068957010612171
+rf,A,smote,perm_group,all,fisik,0.5190997636037842

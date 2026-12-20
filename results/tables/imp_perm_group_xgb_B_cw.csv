@@ -1,0 +1,2 @@
+model,scenario,imbalance,method,class_name,feature,importance
+xgb,B,cw,perm_group,all,fisik,0.5530475877692401
