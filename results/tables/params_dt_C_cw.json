@@ -1,0 +1,5 @@
+{
+  "clf__criterion": "gini",
+  "clf__max_depth": null,
+  "clf__min_samples_leaf": 1
+}

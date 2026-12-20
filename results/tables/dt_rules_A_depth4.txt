@@ -1,0 +1,38 @@
+# Aturan Decision Tree dangkal, skenario A
+# depth=4, min_samples_leaf=10, imbalance=cw, data train (1.552 baris)
+# Dibuat oleh notebooks/06b_interpret_tree.ipynb (Anggota 4)
+
+|--- Pixels_Areas <= 49.500
+|   |--- Steel_Plate_Thickness <= 55.000
+|   |   |--- Maximum_of_Luminosity <= 133.500
+|   |   |   |--- class: Stains
+|   |   |--- Maximum_of_Luminosity >  133.500
+|   |   |   |--- class: Stains
+|   |--- Steel_Plate_Thickness >  55.000
+|   |   |--- Y_Minimum <= 241164.000
+|   |   |   |--- class: Other_Faults
+|   |   |--- Y_Minimum >  241164.000
+|   |   |   |--- class: Bumps
+|--- Pixels_Areas >  49.500
+|   |--- Outside_X_Index <= 0.055
+|   |   |--- Square_Index <= 0.344
+|   |   |   |--- Y_Maximum <= 1533560.000
+|   |   |   |   |--- class: Pastry
+|   |   |   |--- Y_Maximum >  1533560.000
+|   |   |   |   |--- class: Dirtiness
+|   |   |--- Square_Index >  0.344
+|   |   |   |--- Length_of_Conveyer <= 1359.000
+|   |   |   |   |--- class: Z_Scratch
+|   |   |   |--- Length_of_Conveyer >  1359.000
+|   |   |   |   |--- class: Bumps
+|   |--- Outside_X_Index >  0.055
+|   |   |--- X_Minimum <= 302.000
+|   |   |   |--- Minimum_of_Luminosity <= 78.000
+|   |   |   |   |--- class: K_Scatch
+|   |   |   |--- Minimum_of_Luminosity >  78.000
+|   |   |   |   |--- class: K_Scatch
+|   |   |--- X_Minimum >  302.000
+|   |   |   |--- Edges_X_Index <= 0.897
+|   |   |   |   |--- class: Other_Faults
+|   |   |   |--- Edges_X_Index >  0.897
+|   |   |   |   |--- class: Other_Faults
