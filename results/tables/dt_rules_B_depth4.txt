@@ -1,0 +1,35 @@
+# Aturan Decision Tree dangkal, skenario B
+# depth=4, min_samples_leaf=10, imbalance=cw, data train (1.552 baris)
+# Dibuat oleh notebooks/06b_interpret_tree.ipynb (Anggota 4)
+
+|--- Pixels_Areas <= 28.500
+|   |--- Maximum_of_Luminosity <= 133.500
+|   |   |--- class: Stains
+|   |--- Maximum_of_Luminosity >  133.500
+|   |   |--- Maximum_of_Luminosity <= 140.500
+|   |   |   |--- Edges_Index <= 0.623
+|   |   |   |   |--- class: Stains
+|   |   |   |--- Edges_Index >  0.623
+|   |   |   |   |--- class: Stains
+|   |   |--- Maximum_of_Luminosity >  140.500
+|   |   |   |--- class: Stains
+|--- Pixels_Areas >  28.500
+|   |--- Log_X_Index <= 2.043
+|   |   |--- Square_Index <= 0.336
+|   |   |   |--- Minimum_of_Luminosity <= 91.500
+|   |   |   |   |--- class: Pastry
+|   |   |   |--- Minimum_of_Luminosity >  91.500
+|   |   |   |   |--- class: Dirtiness
+|   |   |--- Square_Index >  0.336
+|   |   |   |--- Empty_Index <= 0.366
+|   |   |   |   |--- class: Bumps
+|   |   |   |--- Empty_Index >  0.366
+|   |   |   |   |--- class: Z_Scratch
+|   |--- Log_X_Index >  2.043
+|   |   |--- Edges_Index <= 0.306
+|   |   |   |--- Minimum_of_Luminosity <= 65.500
+|   |   |   |   |--- class: K_Scatch
+|   |   |   |--- Minimum_of_Luminosity >  65.500
+|   |   |   |   |--- class: K_Scatch
+|   |   |--- Edges_Index >  0.306
+|   |   |   |--- class: Other_Faults

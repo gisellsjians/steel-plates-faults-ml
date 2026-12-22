@@ -1,0 +1,12 @@
+leaf_id,depth,rule,predicted,n,n_predicted,purity,recall_share,Pastry,Z_Scratch,K_Scatch,Stains,Dirtiness,Bumps,Other_Faults
+11,4,Pixels_Areas > 28.5 DAN Log_X_Index <= 2.043 DAN Square_Index <= 0.336 DAN Minimum_of_Luminosity <= 91.5,Pastry,146,50,0.3424657534246575,0.3968253968253968,50,18,1,0,4,10,63
+15,4,Pixels_Areas > 28.5 DAN Log_X_Index <= 2.043 DAN Square_Index > 0.336 DAN Empty_Index > 0.366,Z_Scratch,494,102,0.20647773279352227,0.6710526315789473,13,102,31,4,3,114,227
+18,4,Pixels_Areas > 28.5 DAN Log_X_Index > 2.043 DAN Edges_Index <= 0.306 DAN Minimum_of_Luminosity <= 65.5,K_Scatch,243,240,0.9876543209876543,0.7667731629392971,0,0,240,0,0,0,3
+19,4,Pixels_Areas > 28.5 DAN Log_X_Index > 2.043 DAN Edges_Index <= 0.306 DAN Minimum_of_Luminosity > 65.5,K_Scatch,10,7,0.7,0.022364217252396165,0,0,7,0,0,1,2
+7,3,Pixels_Areas <= 28.5 DAN Maximum_of_Luminosity > 140.5,Stains,26,26,1.0,0.4482758620689655,0,0,0,26,0,0,0
+6,4,Pixels_Areas <= 28.5 DAN 133.5 < Maximum_of_Luminosity <= 140.5 DAN Edges_Index > 0.623,Stains,11,11,1.0,0.1896551724137931,0,0,0,11,0,0,0
+5,4,Pixels_Areas <= 28.5 DAN 133.5 < Maximum_of_Luminosity <= 140.5 DAN Edges_Index <= 0.623,Stains,10,8,0.8,0.13793103448275862,0,0,0,8,0,0,2
+2,2,Pixels_Areas <= 28.5 DAN Maximum_of_Luminosity <= 133.5,Stains,12,7,0.5833333333333334,0.1206896551724138,0,0,2,7,0,1,2
+12,4,Pixels_Areas > 28.5 DAN Log_X_Index <= 2.043 DAN Square_Index <= 0.336 DAN Minimum_of_Luminosity > 91.5,Dirtiness,153,36,0.23529411764705882,0.8181818181818182,15,13,1,1,36,13,74
+14,4,Pixels_Areas > 28.5 DAN Log_X_Index <= 2.043 DAN Square_Index > 0.336 DAN Empty_Index <= 0.366,Bumps,436,182,0.41743119266055045,0.5669781931464174,48,19,31,1,1,182,154
+20,3,Pixels_Areas > 28.5 DAN Log_X_Index > 2.043 DAN Edges_Index > 0.306,Other_Faults,11,11,1.0,0.020446096654275093,0,0,0,0,0,0,11
