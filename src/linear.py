@@ -117,9 +117,10 @@ def lr_coefficients(
                 "scenario": scenario,
                 "imbalance": imbalance,
                 "method": "coef",
-                "class_name": class_name,
+                # classes_ berisi kode 0-6; ubah ke nama kelas (Pastry, Z_Scratch, ...)
+                "class_name": config.CLASS_NAMES[int(class_name)],
                 "feature": feature,
-                "importance": coefficients[class_idx, feature_idx]
+                "importance": float(coefficients[class_idx, feature_idx])
             })
 
     # Mengembalikan DataFrame sesuai struktur kolom config.
