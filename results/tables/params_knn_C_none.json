@@ -1,0 +1,4 @@
+{
+  "clf__n_neighbors": 11,
+  "clf__weights": "distance"
+}
