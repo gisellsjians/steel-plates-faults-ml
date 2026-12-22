@@ -1,0 +1,4 @@
+model,scenario,imbalance,method,class_name,feature,importance
+svm,A,none,perm_group,all,konteks,0.22885284736785216
+svm,A,none,perm_group,all,posisi_absolut,0.11145811614971304
+svm,A,none,perm_group,all,fisik,0.5154636479667704
