@@ -1,0 +1,2 @@
+model,scenario,imbalance,cv_type,split,repeat,fold,accuracy,balanced_accuracy,f1_macro,precision_macro,recall_macro,roc_auc_ovr,fit_time_s
+xgb,B,cw,none,test,0,0,0.6735218508997429,0.7055007098396822,0.684026901344997,0.6744800489365707,0.7055007098396822,0.9233314864550894,1.2311291000805795

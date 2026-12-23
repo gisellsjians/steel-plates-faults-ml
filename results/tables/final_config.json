@@ -1,0 +1,58 @@
+{
+  "_catatan": "Dibuat oleh notebooks/05a_cv_summary.ipynb dari hasil CV data train saja. Aturan: Macro-F1 CV rata-rata tertinggi per skenario; 'setara_secara_statistik' = tidak berbeda signifikan dari pilihan menurut corrected resampled t-test (Holm, alpha 0,05).",
+  "cv": "Stratified 5-fold x 3 ulangan, random_state=42",
+  "A": {
+    "model": "xgb",
+    "imbalance": "none",
+    "params": {
+      "clf__learning_rate": 0.1,
+      "clf__max_depth": 7,
+      "clf__n_estimators": 400,
+      "clf__subsample": 0.8
+    },
+    "cv_f1_macro_mean": 0.8145,
+    "cv_f1_macro_std": 0.0208,
+    "cv_balanced_accuracy_mean": 0.8012,
+    "setara_secara_statistik": [
+      "knn",
+      "svm",
+      "rf"
+    ]
+  },
+  "B": {
+    "model": "xgb",
+    "imbalance": "cw",
+    "params": {
+      "clf__learning_rate": 0.05,
+      "clf__max_depth": 3,
+      "clf__n_estimators": 400,
+      "clf__subsample": 0.8
+    },
+    "cv_f1_macro_mean": 0.6889,
+    "cv_f1_macro_std": 0.0268,
+    "cv_balanced_accuracy_mean": 0.71,
+    "setara_secara_statistik": [
+      "svm",
+      "rf"
+    ]
+  },
+  "C": {
+    "model": "xgb",
+    "imbalance": "none",
+    "params": {
+      "clf__learning_rate": 0.1,
+      "clf__max_depth": 3,
+      "clf__n_estimators": 400,
+      "clf__subsample": 0.8
+    },
+    "cv_f1_macro_mean": 0.7035,
+    "cv_f1_macro_std": 0.0217,
+    "cv_balanced_accuracy_mean": 0.6986,
+    "setara_secara_statistik": [
+      "knn",
+      "svm",
+      "dt",
+      "rf"
+    ]
+  }
+}
