@@ -1,0 +1,15 @@
+class_name,ciri,fitur,fitur_utama,arah,median_kelas,median_kelas_lain,cliffs_delta,metode,n_metode,juga_di_skenario_A
+Pastry,width,"Outside_X_Index, Log_X_Index",Outside_X_Index,rendah,0.0066,0.010700000000000001,-0.494,"LR, SHAP, DT",3,True
+Pastry,brightness,Minimum_of_Luminosity,Minimum_of_Luminosity,rendah,79.5,91.0,-0.232,"SHAP, DT",2,True
+Pastry,Y outline,Edges_Y_Index,Edges_Y_Index,tinggi,1.0,0.9286,0.528,"LR, SHAP",2,True
+Pastry,orientation,Orientation_Index,Orientation_Index,tinggi,0.6667,0.0548,0.712,"LR, SHAP",2,True
+Z_Scratch,empty share,Empty_Index,Empty_Index,tinggi,0.45325000000000004,0.40590000000000004,0.28,"SHAP, DT",2,False
+K_Scatch,area,"SigmoidOfAreas, Sum_of_Luminosity, Pixels_Areas",Sum_of_Luminosity,tinggi,648169.0,14997.0,0.834,"LR, SHAP, DT",3,True
+K_Scatch,edge distance,Edges_Index,Edges_Index,rendah,0.0602,0.3118,-0.514,"SHAP, DT",2,False
+K_Scatch,brightness,Minimum_of_Luminosity,Minimum_of_Luminosity,rendah,41.0,95.0,-0.594,"SHAP, DT",2,True
+K_Scatch,width,"Log_X_Index, Outside_X_Index",Outside_X_Index,tinggi,0.1116,0.0088,0.823,"SHAP, DT",2,True
+Stains,area,"SigmoidOfAreas, Sum_of_Luminosity, Pixels_Areas, LogOfAreas",Pixels_Areas,rendah,16.5,183.5,-0.982,"LR, SHAP, DT",3,True
+Dirtiness,squareness,Square_Index,Square_Index,rendah,0.17265,0.5714,-0.774,"LR, SHAP, DT",3,True
+Dirtiness,brightness,Minimum_of_Luminosity,Minimum_of_Luminosity,tinggi,106.0,89.0,0.353,"SHAP, DT",2,False
+Dirtiness,X outline,Edges_X_Index,Edges_X_Index,rendah,0.2601,0.6471,-0.635,"LR, SHAP",2,True
+Bumps,squareness,Square_Index,Square_Index,tinggi,0.75,0.494,0.376,"SHAP, DT",2,True

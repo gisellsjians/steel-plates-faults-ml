@@ -1,0 +1,8 @@
+fitur_1,fitur_2,r,alasan_rumus
+TypeOfSteel_A300,TypeOfSteel_A400,-1.0,"TypeOfSteel_A400 = 1 − TypeOfSteel_A300 (terverifikasi di notebook 01), jadi r = −1 secara definisi."
+Y_Minimum,Y_Maximum,1.0,"Y_Maximum = Y_Minimum + ΔY, dan ΔY kecil dibanding rentang Y (jutaan), jadi r ≈ 1."
+X_Minimum,X_Maximum,0.9898,"X_Maximum = X_Minimum + ΔX, dan ΔX kecil dibanding rentang X (0–1.705), jadi keduanya hampir identik."
+Pixels_Areas,Sum_of_Luminosity,0.9778,"Sum_of_Luminosity = luas × rata-rata luminositas per piksel (rasio ini dipakai di Luminosity_Index); rata-rata itu bergerak di rentang sempit (0–255), jadi jumlahnya mengikuti luas."
+Pixels_Areas,X_Perimeter,0.9687,"Keduanya mengukur besar cacat; Pixels_Areas ≤ ΔX·ΔY (Empty_Index ≥ 0), sehingga cacat luas ikut membesarkan keliling."
+X_Perimeter,Y_Perimeter,0.9293,Keduanya ukuran keliling yang dibesarkan oleh cacat besar yang sama (cacat besar mendominasi ekor distribusi).
+X_Perimeter,Sum_of_Luminosity,0.913,"Mediasi melalui luas: Sum_of_Luminosity ~ luas, dan luas berkorelasi tinggi dengan X_Perimeter."
