@@ -1,6 +1,6 @@
-# Aturan Decision Tree dangkal, skenario A
-# depth=4, min_samples_leaf=10, imbalance=cw, data train (1.552 baris)
-# Dibuat oleh notebooks/06b_interpret_tree.ipynb (Anggota 4)
+# Shallow Decision Tree rules, scenario A
+# depth=4, min_samples_leaf=10, imbalance=cw, training data (1,552 rows)
+# Created by notebooks/06b_interpret_tree.ipynb (Member 4)
 
 |--- Pixels_Areas <= 49.500
 |   |--- Steel_Plate_Thickness <= 55.000

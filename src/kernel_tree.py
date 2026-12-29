@@ -1,24 +1,24 @@
 """
-src/kernel_tree.py — Model SVM (kernel RBF) dan Decision Tree beserta interpretasinya.
+src/kernel_tree.py — SVM (RBF kernel) and Decision Tree models with their interpretation.
 
-Pemilik: Anggota 4. Anggota lain hanya MEMANGGIL fungsi di sini, tidak mengedit.
-Nama fungsi, parameter, dan bentuk output adalah kontrak; jangan diubah tanpa diskusi.
+Owner: Member 4. Other members only CALL the functions here and do not edit them.
+Function names, parameters, and output formats are a contract; do not change them without discussion.
 
-Fungsi kontrak (dipanggil lewat pipeline.py atau langsung):
-    get_model(model_code)                         -> estimator sklearn ("svm" / "dt")
-    PARAM_GRIDS                                   -> grid tuning berprefix "clf__"
-    dt_rules(pipe, feature_names, max_depth)      -> teks aturan if-then (export_text)
+Contract functions (called through pipeline.py or directly):
+    get_model(model_code)                         -> sklearn estimator ("svm" / "dt")
+    PARAM_GRIDS                                   -> tuning grids with the "clf__" prefix
+    dt_rules(pipe, feature_names, max_depth)      -> if-then rule text (export_text)
     dt_importance(pipe, feature_names, *, scenario, imbalance)
-                                                  -> tabel config.IMP_COLUMNS (method="mdi")
+                                                  -> table with config.IMP_COLUMNS (method="mdi")
 
-Helper tambahan (dipakai notebook 06b, opsional untuk anggota lain):
-    dt_leaf_table(pipe, X, y)                     -> satu baris per daun: aturan, kelas, kemurnian
+Additional helpers (used by notebook 06b, optional for other members):
+    dt_leaf_table(pipe, X, y)                     -> one row per leaf: rule, class, purity
     save_importance(df)                           -> results/tables/imp_{method}_{model}_{scenario}_{imbalance}.csv
 
-Catatan:
-- SVM memakai RobustScaler (diatur pipeline.build_pipeline), DT tidak di-scale,
-  sehingga ambang pada aturan DT berada di satuan asli fitur.
-- probability=True pada SVC wajib agar ROC-AUC (roc_auc_ovr) bisa dihitung.
+Notes:
+- SVM uses RobustScaler (set by pipeline.build_pipeline). DT is not scaled,
+  so the thresholds in the DT rules are in the original units of the features.
+- probability=True in SVC is required so that ROC-AUC (roc_auc_ovr) can be computed.
 """
 from __future__ import annotations
 
@@ -33,31 +33,31 @@ MODEL_CODES = ("svm", "dt")
 
 
 # ---------------------------------------------------------------------------
-# 1. Estimator dan grid hyperparameter
+# 1. Estimators and hyperparameter grids
 # ---------------------------------------------------------------------------
 def get_model(model_code: str):
     """"svm" -> SVC(kernel="rbf", probability=True, random_state=config.RANDOM_STATE)
     "dt"  -> DecisionTreeClassifier(random_state=config.RANDOM_STATE)
-    Kode lain -> ValueError. probability=True wajib untuk ROC-AUC.
+    Any other code -> ValueError. probability=True is required for ROC-AUC.
     """
     if model_code == "svm":
         return SVC(kernel="rbf", probability=True, random_state=config.RANDOM_STATE)
     if model_code == "dt":
         return DecisionTreeClassifier(random_state=config.RANDOM_STATE)
-    raise ValueError(f"Model {model_code!r} tidak dikenal di kernel_tree.py. Gunakan 'svm' atau 'dt'.")
+    raise ValueError(f"Unknown model {model_code!r} in kernel_tree.py. Use 'svm' or 'dt'.")
 
 
-# Kunci berprefix "clf__"; konvensi membatasi sekitar 50 kombinasi per model.
+# Keys carry the "clf__" prefix. The group convention limits each model to about 50 combinations.
 PARAM_GRIDS: dict[str, dict] = {
-    # Usulan awal C = 0,1-100 dan gamma = scale/0,01/0,1/1 (16 kombinasi) diperluas satu
-    # langkah ke C = 1000 dan gamma = 10, karena pada run pertama parameter terbaik skenario B
-    # dan C menempel di tepi grid (C=100, gamma=1). Total 25 kombinasi, masih di bawah batas
-    # sekitar 50 kombinasi per model.
-    "svm": {                                   # 5 x 5 = 25 kombinasi
+    # The initial proposal C = 0.1-100 and gamma = scale/0.01/0.1/1 (16 combinations) was widened
+    # by one step to C = 1000 and gamma = 10, because in the first run the best parameters of
+    # scenarios B and C sat on the edge of the grid (C=100, gamma=1). This gives 25 combinations,
+    # still below the limit of about 50 combinations per model.
+    "svm": {                                   # 5 x 5 = 25 combinations
         "clf__C": [0.1, 1, 10, 100, 1000],
         "clf__gamma": ["scale", 0.01, 0.1, 1, 10],
     },
-    "dt": {                                    # 5 x 3 x 2 = 30 kombinasi
+    "dt": {                                    # 5 x 3 x 2 = 30 combinations
         "clf__max_depth": [3, 5, 8, 12, None],
         "clf__min_samples_leaf": [1, 5, 10],
         "clf__criterion": ["gini", "entropy"],
@@ -66,39 +66,39 @@ PARAM_GRIDS: dict[str, dict] = {
 
 
 # ---------------------------------------------------------------------------
-# Helper internal
+# Internal helpers
 # ---------------------------------------------------------------------------
 def _dt_step(pipe) -> DecisionTreeClassifier:
-    """Ambil step "clf" dan pastikan isinya Decision Tree yang sudah di-fit."""
+    """Return the "clf" step and check that it is a fitted Decision Tree."""
     clf = pipe.named_steps[config.STEP_CLF] if hasattr(pipe, "named_steps") else pipe
     if not isinstance(clf, DecisionTreeClassifier):
-        raise TypeError(f"Step '{config.STEP_CLF}' bukan DecisionTreeClassifier: {type(clf).__name__}")
+        raise TypeError(f"Step '{config.STEP_CLF}' is not a DecisionTreeClassifier: {type(clf).__name__}")
     if not hasattr(clf, "tree_"):
-        raise ValueError("Decision Tree belum di-fit. Panggil pipe.fit(X_train, y_train) dulu.")
+        raise ValueError("The Decision Tree is not fitted yet. Call pipe.fit(X_train, y_train) first.")
     return clf
 
 
 def _class_names(clf) -> list[str]:
-    """Nama kelas sesuai urutan clf.classes_ (kode target 0-6 -> config.CLASS_NAMES)."""
+    """Class names in the order of clf.classes_ (target codes 0-6 -> config.CLASS_NAMES)."""
     return [config.CLASS_NAMES[int(c)] for c in clf.classes_]
 
 
 def _check_feature_names(clf, feature_names) -> list[str]:
     feature_names = list(feature_names)
     if len(feature_names) != clf.n_features_in_:
-        raise ValueError(f"Jumlah feature_names ({len(feature_names)}) tidak sama dengan jumlah fitur "
-                         f"yang dipakai model ({clf.n_features_in_}).")
+        raise ValueError(f"The number of feature_names ({len(feature_names)}) does not match the number of "
+                         f"features used by the model ({clf.n_features_in_}).")
     return feature_names
 
 
 # ---------------------------------------------------------------------------
-# 2. Interpretasi Decision Tree
+# 2. Decision Tree interpretation
 # ---------------------------------------------------------------------------
 def dt_rules(pipe, feature_names, max_depth: int | None = None, *, decimals: int = 3) -> str:
-    """Teks aturan if-then dari sklearn.tree.export_text (step "clf").
+    """If-then rule text from sklearn.tree.export_text (step "clf").
 
-    max_depth membatasi kedalaman yang DITAMPILKAN (bukan kedalaman model).
-    Daun ditulis dengan nama kelas (Pastry, Z_Scratch, ...), bukan kode 0-6.
+    max_depth limits the DISPLAYED depth (not the depth of the model).
+    Leaves are written with class names (Pastry, Z_Scratch, ...), not codes 0-6.
     """
     clf = _dt_step(pipe)
     kwargs = {"max_depth": max_depth} if max_depth is not None else {"max_depth": 10 ** 6}
@@ -107,10 +107,10 @@ def dt_rules(pipe, feature_names, max_depth: int | None = None, *, decimals: int
 
 
 def dt_importance(pipe, feature_names, *, scenario: str, imbalance: str) -> pd.DataFrame:
-    """feature_importances_ (MDI) Decision Tree dalam format tabel standar.
+    """Decision Tree feature_importances_ (MDI) in the standard table format.
 
-    Returns DataFrame dengan kolom config.IMP_COLUMNS, method="mdi", class_name="all",
-    diurutkan dari importance terbesar.
+    Returns a DataFrame with columns config.IMP_COLUMNS, method="mdi", class_name="all",
+    sorted from the largest importance.
     """
     clf = _dt_step(pipe)
     feature_names = _check_feature_names(clf, feature_names)
@@ -127,22 +127,22 @@ def dt_importance(pipe, feature_names, *, scenario: str, imbalance: str) -> pd.D
 
 
 def dt_leaf_table(pipe, X, y, feature_names=None, *, decimals: int = 3) -> pd.DataFrame:
-    """Satu baris per daun pohon: aturan lengkap dari akar ke daun dan statistiknya.
+    """One row per tree leaf: the full rule from the root to the leaf and its statistics.
 
-    Statistik dihitung dari baris X/y ASLI yang jatuh ke daun (bukan hasil SMOTE),
-    sehingga n dan kemurnian bisa dibaca apa adanya walaupun model dilatih dengan
-    SMOTE atau class_weight.
+    Statistics are computed from the ORIGINAL X/y rows that reach the leaf (not SMOTE
+    samples), so n and purity can be read as they are even if the model was trained
+    with SMOTE or class_weight.
 
-    Kolom: leaf_id, depth, rule, predicted (kelas yang diprediksi daun), n,
-    n_predicted (jumlah baris kelas predicted di daun), purity (= n_predicted / n),
-    recall_share (= porsi seluruh baris kelas predicted yang tertangkap daun ini),
-    lalu satu kolom jumlah per kelas.
+    Columns: leaf_id, depth, rule, predicted (class predicted by the leaf), n,
+    n_predicted (number of rows of the predicted class in the leaf), purity (= n_predicted / n),
+    recall_share (= share of all rows of the predicted class captured by this leaf),
+    then one count column per class.
     """
     clf = _dt_step(pipe)
     feature_names = _check_feature_names(clf, feature_names if feature_names is not None else X.columns)
     names = _class_names(clf)
 
-    # Baris diteruskan lewat step sebelum clf (scaler/sampler "passthrough" untuk dt)
+    # Pass the rows through the steps before clf (scaler/sampler are "passthrough" for dt)
     X_in = X
     for name, step in pipe.steps[:-1] if hasattr(pipe, "steps") else []:
         if step != "passthrough" and hasattr(step, "transform"):
@@ -150,13 +150,13 @@ def dt_leaf_table(pipe, X, y, feature_names=None, *, decimals: int = 3) -> pd.Da
     y_arr = np.asarray(y).astype(int)
 
     t = clf.tree_
-    # Telusuri jalur akar -> daun; simpan batas bawah/atas tiap fitur di sepanjang jalur
+    # Walk each root -> leaf path and keep the lower/upper bound of every feature along it
     paths: dict[int, dict] = {}
     depth: dict[int, int] = {}
     stack = [(0, {}, 0)]
     while stack:
         node, bounds, d = stack.pop()
-        if t.children_left[node] == t.children_right[node]:      # daun
+        if t.children_left[node] == t.children_right[node]:      # leaf
             paths[node], depth[node] = bounds, d
             continue
         f, thr = feature_names[t.feature[node]], float(t.threshold[node])
@@ -170,7 +170,7 @@ def dt_leaf_table(pipe, X, y, feature_names=None, *, decimals: int = 3) -> pd.Da
         return f"{round(v, decimals):.10g}"
 
     def _rule(bounds):
-        # Syarat ganda pada fitur yang sama digabung, mis. "133.5 < Maximum_of_Luminosity <= 140.5"
+        # Two conditions on the same feature are merged, e.g. "133.5 < Maximum_of_Luminosity <= 140.5"
         parts = []
         for f, (lo, hi) in bounds.items():
             if lo is not None and hi is not None:
@@ -179,9 +179,9 @@ def dt_leaf_table(pipe, X, y, feature_names=None, *, decimals: int = 3) -> pd.Da
                 parts.append(f"{f} > {_fmt(lo)}")
             else:
                 parts.append(f"{f} <= {_fmt(hi)}")
-        return " DAN ".join(parts) if parts else "(semua data)"
+        return " AND ".join(parts) if parts else "(all data)"
 
-    leaf_of = clf.apply(X_in)                   # DataFrame tetap DataFrame (nama fitur cocok)
+    leaf_of = clf.apply(X_in)                   # a DataFrame stays a DataFrame (feature names match)
     total_per_class = pd.Series(y_arr).value_counts()
     rows = []
     for leaf, conds in paths.items():
@@ -205,21 +205,21 @@ def dt_leaf_table(pipe, X, y, feature_names=None, *, decimals: int = 3) -> pd.Da
 
 
 # ---------------------------------------------------------------------------
-# 3. Simpan tabel importance
+# 3. Save importance tables
 # ---------------------------------------------------------------------------
 def save_importance(df: pd.DataFrame):
-    """Simpan tabel importance (kolom config.IMP_COLUMNS) ke results/tables/ dengan
-    pola config.IMP_PATTERN, mis. imp_mdi_dt_A_cw.csv. Returns path file."""
+    """Save an importance table (columns config.IMP_COLUMNS) to results/tables/ using
+    the pattern config.IMP_PATTERN, e.g. imp_mdi_dt_A_cw.csv. Returns the file path."""
     if list(df.columns) != config.IMP_COLUMNS:
-        raise ValueError(f"Kolom harus {config.IMP_COLUMNS}, didapat {list(df.columns)}")
+        raise ValueError(f"Columns must be {config.IMP_COLUMNS}, got {list(df.columns)}")
     meta = {}
     for col in ["model", "scenario", "imbalance", "method"]:
         vals = df[col].unique()
         if len(vals) != 1:
-            raise ValueError(f"Kolom {col!r} harus bernilai tunggal, ditemukan {list(vals)}")
+            raise ValueError(f"Column {col!r} must hold a single value, found {list(vals)}")
         meta[col] = vals[0]
     if meta["model"] not in MODEL_CODES:
-        raise ValueError(f"kernel_tree.save_importance hanya untuk {MODEL_CODES}, bukan {meta['model']!r}")
+        raise ValueError(f"kernel_tree.save_importance is only for {MODEL_CODES}, not {meta['model']!r}")
     config.RESULTS_TABLES.mkdir(parents=True, exist_ok=True)
     path = config.RESULTS_TABLES / config.IMP_PATTERN.format(**meta)
     df.to_csv(path, index=False)
