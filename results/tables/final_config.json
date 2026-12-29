@@ -1,6 +1,6 @@
 {
-  "_catatan": "Dibuat oleh notebooks/05a_cv_summary.ipynb dari hasil CV data train saja. Aturan: Macro-F1 CV rata-rata tertinggi per skenario; 'setara_secara_statistik' = tidak berbeda signifikan dari pilihan menurut corrected resampled t-test (Holm, alpha 0,05).",
-  "cv": "Stratified 5-fold x 3 ulangan, random_state=42",
+  "_note": "Created by notebooks/05a_cv_summary.ipynb from CV results on the training data only. Rule: highest mean CV Macro-F1 per scenario. 'statistically_equivalent' = not significantly different from the choice by the corrected resampled t-test (Holm, alpha 0.05).",
+  "cv": "Stratified 5-fold x 3 repeats, random_state=42",
   "A": {
     "model": "xgb",
     "imbalance": "none",
@@ -13,7 +13,7 @@
     "cv_f1_macro_mean": 0.8145,
     "cv_f1_macro_std": 0.0208,
     "cv_balanced_accuracy_mean": 0.8012,
-    "setara_secara_statistik": [
+    "statistically_equivalent": [
       "knn",
       "svm",
       "rf"
@@ -31,7 +31,7 @@
     "cv_f1_macro_mean": 0.6889,
     "cv_f1_macro_std": 0.0268,
     "cv_balanced_accuracy_mean": 0.71,
-    "setara_secara_statistik": [
+    "statistically_equivalent": [
       "svm",
       "rf"
     ]
@@ -48,7 +48,7 @@
     "cv_f1_macro_mean": 0.7035,
     "cv_f1_macro_std": 0.0217,
     "cv_balanced_accuracy_mean": 0.6986,
-    "setara_secara_statistik": [
+    "statistically_equivalent": [
       "knn",
       "svm",
       "dt",

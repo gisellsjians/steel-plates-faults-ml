@@ -1,4 +1,4 @@
-scenario,model,imbalance,sumber,accuracy,balanced_accuracy,f1_macro,precision_macro,recall_macro,roc_auc_ovr,f1_macro_ci_low,f1_macro_ci_high,cv_f1_mean,cv_f1_std
+scenario,model,imbalance,source,accuracy,balanced_accuracy,f1_macro,precision_macro,recall_macro,roc_auc_ovr,f1_macro_ci_low,f1_macro_ci_high,cv_f1_mean,cv_f1_std
 A,xgb,none,CV,0.7925097673132109,0.8012313108708196,0.8144552335041949,0.8351959029262289,0.8012313108708196,0.9622589247163791,,,,
 A,xgb,none,train,1.0,1.0,1.0,1.0,1.0,1.0,,,,
 A,xgb,none,test,0.8046272493573264,0.8159978759289536,0.8120853170208181,0.8085672508187104,0.8159978759289536,0.9635190093718679,0.7568117581704749,0.8554295095568566,0.8144552335041949,0.020784430075930452
