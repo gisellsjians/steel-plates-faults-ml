@@ -1,5 +1,8 @@
 """
-Pemilik: Anggota 1. Anggota lain hanya MEMANGGIL fungsi di sini, tidak mengedit.
+src/features.py — Feature scenarios and production-group labels.
+
+Owner: Member 1. Other members only CALL the functions here and do not edit them.
+Function names, parameters, and output formats are a contract; do not change them without discussion.
 """
 from __future__ import annotations
 
@@ -9,32 +12,32 @@ from src import config
 
 
 def get_features(scenario: str) -> list[str]:
-    """Daftar nama kolom fitur untuk skenario "A", "B", "C", atau "D".
+    """Feature column names for scenario "A", "B", "C", or "D".
 
-    Harus mengembalikan config.SCENARIOS[scenario] dan memunculkan ValueError
-    jika kode skenario tidak dikenal.
+    Must return config.SCENARIOS[scenario] and raise ValueError
+    if the scenario code is unknown.
     """
     if scenario not in config.SCENARIOS:
         raise ValueError(
-            f"Skenario {scenario!r} tidak dikenal. Pilihan: {list(config.SCENARIOS)}"
+            f"Unknown scenario {scenario!r}. Options: {list(config.SCENARIOS)}"
         )
-    # Salinan, supaya pemanggil tidak sengaja mengubah daftar di config
+    # Return a copy, so that callers cannot change the list in config by accident
     return list(config.SCENARIOS[scenario])
 
 
 def make_groups(df: pd.DataFrame) -> pd.Series:
-    """Label grup produksi dari kombinasi kolom config.GROUP_COLS.
+    """Production-group label built from the columns in config.GROUP_COLS.
 
-    Contoh label: "A300_70_1360". Satu label = satu kombinasi jenis baja,
-    tebal pelat, dan Length_of_Conveyer. Index sejajar dengan df.
+    Example label: "A300_70_1360". One label = one combination of steel type,
+    plate thickness, and Length_of_Conveyer. The index is aligned with df.
     """
     missing = [c for c in config.GROUP_COLS if c not in df.columns]
     if missing:
-        raise KeyError(f"Kolom pembentuk grup tidak ada di df: {missing}")
+        raise KeyError(f"Group columns missing from df: {missing}")
 
     steel = df["TypeOfSteel_A300"].map({1: "A300", 0: "A400"})
     if steel.isna().any():
-        raise ValueError("TypeOfSteel_A300 harus bernilai 0 atau 1")
+        raise ValueError("TypeOfSteel_A300 must be 0 or 1")
 
     thickness = df["Steel_Plate_Thickness"].round().astype(int).astype(str)
     conveyer = df["Length_of_Conveyer"].round().astype(int).astype(str)

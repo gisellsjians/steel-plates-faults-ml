@@ -1,34 +1,35 @@
-# Klasifikasi Cacat Permukaan Pelat Baja: Ciri Fisik atau Konteks Produksi?
+# Defect Shape or Production Context? Detecting Shortcut Learning in Steel Plate Fault Classification
 
-Final project mata kuliah **Supervised Machine Learning**, Departemen Statistika ITS.
+Final project of the **Supervised Machine Learning** course, Department of Statistics, Institut Teknologi Sepuluh Nopember (ITS).
 
-## Pertanyaan utama
+## Research question
 
-> Apakah model mengklasifikasikan cacat berdasarkan **karakteristik fisik cacatnya**, atau berdasarkan
-> **konteks produksi** (jenis baja, tebal pelat, lini conveyor)?
+> Do classifiers recognize steel plate defects from their **physical characteristics**, or from the
+> **production context** in which they occur (steel type, plate thickness, conveyor line)?
 
-Studi terdahulu pada dataset Steel Plates Faults berfokus pada akurasi dan memakai validasi acak.
-Project ini menguji apakah fitur konteks produksi bertindak sebagai *shortcut* dengan membandingkan
-tiga skenario fitur (A: semua, B: fisik saja, C: konteks saja) dan dua jenis validasi (CV acak vs
-CV berbasis grup produksi).
+Prior studies on the Steel Plates Faults dataset focused on accuracy and used random validation.
+This project tests whether the production-context features act as a *shortcut* by comparing
+three feature scenarios (A: all features, B: physical only, C: context only) and two validation
+schemes (random CV vs production-grouped CV).
 
-## Anggota
+## Members
 
-| Anggota | Nama | Peran |
+| Member | Name | Role |
 |---|---|---|
-| 1 | _(isi)_ | Data & Pipeline |
-| 2 | _(isi)_ | EDA & Deskripsi Data |
-| 3 | _(isi)_ | Model Linear & Jarak (LR, KNN) |
-| 4 | _(isi)_ | Model Kernel & Tree (SVM, DT) |
-| 5 | _(isi)_ | Model Ensemble (RF, XGBoost), permutation importance, SHAP |
-| 6 | _(isi)_ | Evaluasi & Literatur |
+| 1 | Elena | Data & Pipeline |
+| 2 | _(fill in)_ | EDA & Data Description |
+| 3 | _(fill in)_ | Linear & Distance Models (LR, KNN) |
+| 4 | _(fill in)_ | Kernel & Tree Models (SVM, DT) |
+| 5 | _(fill in)_ | Ensemble Models (RF, XGBoost), permutation importance, SHAP |
+| 6 | _(fill in)_ | Evaluation & Literature |
 
-## Instalasi
+## Installation
 
-Butuh Python 3.11 atau 3.12.
+Use **Python 3.11 or 3.12** (tested). The code also runs on Python 3.9.
+Python 3.13 is **not supported**, because the pinned `numpy==1.26.4` has no build for it.
 
 ```bash
-git clone <url-repo>
+git clone https://github.com/gisellsjians/steel-plates-faults-ml
 cd steel-plates-faults-ml
 python -m venv .venv
 .venv\Scripts\activate          # Windows
@@ -36,56 +37,72 @@ source .venv/bin/activate       # Mac/Linux
 pip install -r requirements.txt
 ```
 
-Jalankan Jupyter dari root repo (`jupyter lab`). Sel pertama setiap notebook menambahkan root repo
-ke `sys.path`, sehingga `from src import config, data` langsung bisa dipakai.
+On macOS, XGBoost also needs the OpenMP runtime: `brew install libomp`.
 
-## Memakai data (untuk semua anggota)
+Run Jupyter from the repo root (`jupyter lab`), or open the repo root folder in VS Code and select the
+`.venv` kernel. The first cell of every notebook adds the repo root to `sys.path`, so
+`from src import config, data` works right away.
+
+## Using the data (for all members)
 
 ```python
 from src import data, pipeline, config
 
-X_train, X_test, y_train, y_test = data.load_split("B")   # skenario A/B/C/D
-groups = data.load_groups()                                # untuk StratifiedGroupKFold
-pipe = pipeline.build_pipeline("rf", "smote")              # model x imbalance
+X_train, X_test, y_train, y_test = data.load_split("B")   # scenario A/B/C/D
+groups = data.load_groups()                                # for StratifiedGroupKFold
+pipe = pipeline.build_pipeline("rf", "smote")              # model x imbalance strategy
 ```
 
-`X_test` dan `y_test` hanya boleh dipakai Anggota 6 di notebook 05b.
+`X_test` and `y_test` may only be used by Member 6 in notebook 05b.
 
-## Struktur repo
+## Repository structure
 
 ```
-data/raw/            Data asli UCI (tidak pernah diubah)
-data/processed/      train.csv dan test.csv (dibuat sekali di notebook 01)
-src/                 Kode bersama (lihat docs/konvensi.md untuk pemilik tiap file)
-notebooks/           Notebook berurutan, lihat di bawah
-results/tables/      Tabel hasil CV, test, hyperparameter, importance
-results/figures/     Grafik PNG
-docs/                Konvensi, kamus variabel, literature review, notulen
-reports/             Slide dan laporan akhir
+data/raw/            Original UCI data (never modified)
+data/processed/      train.csv and test.csv (created once in notebook 01)
+src/                 Shared code (see docs/konvensi.md for the owner of each file)
+notebooks/           Notebooks in run order, see below
+results/tables/      CV, test, hyperparameter, and importance tables
+results/figures/     PNG figures
+docs/                Conventions, variable dictionary, literature review, meeting notes
+reports/             Slides and final report
 ```
 
-## Urutan notebook
+## Notebook order
 
-| Fase | Notebook | Pemilik | Isi |
+Run the notebooks in this order. Each phase uses the results of the phase before it.
+
+| Phase | Notebook | Owner | Content |
 |---|---|---|---|
-| 1 · Fondasi | `01_data_preparation` | Anggota 1 | Validasi data, verifikasi rumus, split train/test |
-| | `02_eda` | Anggota 2 | Profil kelas dan fitur, uji pilot |
-| | `03_pipeline` | Anggota 1 | Uji fondasi end-to-end |
-| 2 · Pemodelan | `04a_modeling_linear` | Anggota 3 | LR, KNN × A/B/C |
-| | `04b_modeling_kernel_tree` | Anggota 4 | SVM, DT × A/B/C |
-| | `04c_modeling_ensemble` | Anggota 5 | RF, XGBoost × A/B/C/D |
-| | `04d_group_cv` | Anggota 1 | CV acak vs CV berbasis grup produksi |
-| 3 · Evaluasi | `05a_cv_summary` | Anggota 6 | Ringkasan CV, uji statistik, pilih konfigurasi |
-| | `05b_test_evaluation` | Anggota 6 | Satu-satunya notebook yang membuka data test |
-| | `06a`–`06c` | Anggota 3–5 | Interpretasi per model |
-| | `06d_sidik_jari` | Anggota 2 | Gabungan interpretasi per jenis cacat |
+| 1 · Foundation | `01_data_preparation` | Member 1 | Data validation, formula verification, train/test split |
+| | `02_eda` | Member 2 | Class and feature profiles, pilot test |
+| | `03_pipeline` | Member 1 | End-to-end foundation check |
+| 2 · Modelling | `04a_modeling_linear` | Member 3 | LR, KNN × A/B/C |
+| | `04b_modeling_kernel_tree` | Member 4 | SVM, DT × A/B/C |
+| | `04c_modeling_ensemble` | Member 5 | RF, XGBoost × A/B/C/D |
+| | `04d_group_cv` | Member 1 | Random CV vs production-grouped CV (after 04a–04c) |
+| 3 · Evaluation | `05a_cv_summary` | Member 6 | CV summary, statistical tests, final configurations |
+| | `05b_test_evaluation` | Member 6 | The only notebook that opens the test data |
+| 4 · Interpretation | `06a_interpret_linear` | Member 3 | LR coefficients |
+| | `06b_interpret_tree` | Member 4 | Decision rules and MDI |
+| | `06c_interpret_ensemble` | Member 5 | Permutation importance and SHAP |
+| | `06d_sidik_jari` | Member 2 | Defect fingerprints across methods |
 
-Notebook 01 dan 03 harus dijalankan (dan lolos) sebelum Fase 2 dimulai.
+Notebooks 01 and 03 must run (and pass) before Phase 2 starts.
 
-## Hasil utama
+## Main results
 
-_(Diisi setelah notebook 05b selesai.)_
+Final configuration in every scenario: XGBoost. Test-set Macro-F1 (389 rows, evaluated once, 95% bootstrap CI):
+
+| Scenario | Features | Test Macro-F1 |
+|---|---|---|
+| A | All 26 features | 0.812 (0.757–0.855) |
+| B | 19 physical features | 0.684 (0.627–0.734) |
+| C | 3 production-context features | 0.689 (0.631–0.742) |
+
+Three context features perform as well as the 19 physical features. Under production-grouped CV,
+Macro-F1 drops by 21–37% for every model (`results/tables/groupcv_banding.csv`).
 
 ## Dataset
 
-Steel Plates Faults, UCI Machine Learning Repository, lisensi CC BY 4.0. Lihat `data/README.md`.
+Steel Plates Faults, UCI Machine Learning Repository, CC BY 4.0 license. See `data/README.md`.

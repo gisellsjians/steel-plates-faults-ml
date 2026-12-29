@@ -1,116 +1,116 @@
-# Konvensi Project
+# Project Conventions
 
-Dokumen ini berisi keputusan bersama yang wajib diikuti semua anggota. Nilai-nilainya tersimpan di `src/config.py`. Perubahan harus disepakati di grup terlebih dahulu.
+This document lists the shared decisions that every member must follow. The values are stored in `src/config.py`. Any change must first be agreed in the group.
 
-## 1. Reproducibility dan pembagian data
+## 1. Reproducibility and data split
 
-| Keputusan | Nilai | Alasan |
+| Decision | Value | Reason |
 |---|---|---|
-| Random seed | `42` | Dipakai di split, CV, SMOTE, dan semua model agar hasil bisa diulang |
-| Split | Stratified 80:20 | Kelas terkecil (Dirtiness, 55 data) masih mendapat sekitar 11 data di test set |
-| Pembuatan test set | Sekali, oleh Anggota 1, lalu di-commit | Semua anggota memakai baris yang persis sama |
-| CV untuk tuning | Stratified 5-fold | Cukup stabil untuk 1.552 data training dan tidak terlalu berat |
-| CV untuk evaluasi akhir | Stratified 5-fold × 3 ulangan (15 skor) | Memberi rata-rata ± standar deviasi yang lebih andal dan memungkinkan uji statistik antar model |
-| CV berbasis grup | StratifiedGroupKFold 5-fold | Grup = kombinasi jenis baja, tebal pelat, dan Length_of_Conveyer, untuk menguji apakah performa terlalu optimis |
+| Random seed | `42` | Used in the split, CV, SMOTE, and every model so that results can be reproduced |
+| Split | Stratified 80:20 | The smallest class (Dirtiness, 55 rows) still has about 11 rows in the test set |
+| Creating the test set | Once, by Member 1, then committed | Every member uses exactly the same rows |
+| CV for tuning | Stratified 5-fold | Stable enough for 1,552 training rows and not too heavy |
+| CV for the final evaluation | Stratified 5-fold × 3 repeats (15 scores) | Gives a more reliable mean ± standard deviation and allows statistical tests between models |
+| Group-based CV | StratifiedGroupKFold, 5 folds | Group = combination of steel type, plate thickness, and Length_of_Conveyer, to test whether performance is too optimistic |
 
-Data test hanya disentuh sekali di notebook 05 oleh Anggota 6.
+The test data are touched only once, in notebook 05b, by Member 6.
 
 ## 2. Target
 
-Target disimpan sebagai integer 0–6 di kolom `target`, dengan urutan mengikuti kolom asli UCI: Pastry, Z_Scratch, K_Scatch, Stains, Dirtiness, Bumps, Other_Faults. Nama kelas tersedia di kolom `target_name` untuk grafik. Integer dipakai karena XGBoost mewajibkannya, dan urutan tetap membuat semua confusion matrix bisa dibandingkan langsung. Ejaan `K_Scatch` dipertahankan sesuai dataset asli.
+The target is stored as an integer 0–6 in the `target` column, in the original UCI column order: Pastry, Z_Scratch, K_Scatch, Stains, Dirtiness, Bumps, Other_Faults. The class names are available in the `target_name` column for figures. Integers are used because XGBoost requires them, and the fixed order makes all confusion matrices directly comparable. The spelling `K_Scatch` follows the original dataset.
 
-## 3. Skenario fitur
+## 3. Feature scenarios
 
-`TypeOfSteel_A400` selalu dibuang karena komplemen sempurna dari `TypeOfSteel_A300`.
+`TypeOfSteel_A400` is always dropped because it is the exact complement of `TypeOfSteel_A300`.
 
-| Skenario | Jumlah fitur | Isi | Status |
+| Scenario | Number of features | Content | Status |
 |---|---|---|---|
-| A | 26 | Semua fitur | Wajib |
-| B | 19 | Ciri fisik cacat: ukuran, luminositas, bentuk, posisi relatif | Wajib |
-| C | 3 | Konteks produksi: jenis baja, tebal pelat, Length_of_Conveyer | Wajib |
-| D | 23 | B + koordinat absolut (X/Y Minimum/Maximum) | Opsional, hanya untuk model terbaik |
+| A | 26 | All features | Required |
+| B | 19 | Physical defect characteristics: size, luminosity, shape, relative position | Required |
+| C | 3 | Production context: steel type, plate thickness, Length_of_Conveyer | Required |
+| D | 23 | B + absolute coordinates (X/Y Minimum/Maximum) | Optional, best model only |
 
-Koordinat absolut tidak dimasukkan ke skenario B karena nilainya bergantung pada lebar pelat dan posisi sepanjang gulungan, bukan pada cacatnya. Posisi relatif tetap terwakili lewat `Edges_Index` (jarak ke tepi pelat) dan `Outside_X_Index` (lebar cacat relatif terhadap lebar pelat). Uji awal dengan Random Forest menunjukkan koordinat absolut menaikkan Macro-F1 dari sekitar 0,65 menjadi 0,73, jadi pengaruhnya cukup besar untuk dianalisis tersendiri di skenario D.
+Absolute coordinates are not part of scenario B because their values depend on the plate width and on the position along the coil, not on the defect. The relative position is still represented by `Edges_Index` (distance to the plate edge) and `Outside_X_Index` (defect width relative to the plate width). A pilot test with Random Forest showed that the absolute coordinates raise Macro-F1 from about 0.65 to 0.73, so their effect is large enough to be analysed separately in scenario D.
 
-Catatan: `Edges_Index` dan `Outside_X_Index` memakai Length_of_Conveyer sebagai penyebut, sehingga masih membawa sedikit informasi lebar pelat. Hal ini ditulis sebagai keterbatasan.
+Note: `Edges_Index` and `Outside_X_Index` use Length_of_Conveyer as their denominator, so they still carry some plate-width information. This is reported as a limitation.
 
-## 4. Model, imbalance, dan pipeline
+## 4. Models, imbalance, and pipeline
 
-| Kode | Model | Scaling |
+| Code | Model | Scaling |
 |---|---|---|
 | `lr` | Logistic Regression | RobustScaler |
 | `knn` | KNN | RobustScaler |
 | `svm` | SVM (RBF) | RobustScaler |
-| `dt` | Decision Tree | Tidak |
-| `rf` | Random Forest | Tidak |
-| `xgb` | XGBoost | Tidak |
+| `dt` | Decision Tree | None |
+| `rf` | Random Forest | None |
+| `xgb` | XGBoost | None |
 
-Strategi imbalance: `none`, `cw` (class_weight="balanced"), dan `smote`. KNN tidak punya class_weight, jadi kombinasi `knn` + `cw` tidak dijalankan. Untuk XGBoost, `cw` diterapkan lewat sample_weight.
+Imbalance strategies: `none`, `cw` (class_weight="balanced"), and `smote`. KNN has no class_weight, so the combination `knn` + `cw` is not run. For XGBoost, `cw` is applied through sample_weight.
 
-Pipeline selalu memiliki tiga step bernama `scaler`, `sampler`, dan `clf`. Step yang tidak dipakai diisi `"passthrough"`. Karena nama step tetap, semua grid hyperparameter memakai prefix `clf__`, misalnya `clf__C` atau `clf__max_depth`. SMOTE berada di dalam pipeline sehingga hanya diterapkan pada fold training.
+The pipeline always has three steps named `scaler`, `sampler`, and `clf`. Unused steps are set to `"passthrough"`. Because the step names are fixed, every hyperparameter grid uses the `clf__` prefix, for example `clf__C` or `clf__max_depth`. SMOTE sits inside the pipeline, so it is applied to the training folds only.
 
-Tuning dilakukan lewat `evaluate.tune()` (GridSearchCV dengan `scoring="f1_macro"` dan `cv=get_cv("strat")`), sehingga semua model di-tuning dengan cara yang sama. Agar adil, setiap model dibatasi sekitar 50 kombinasi hyperparameter.
+Tuning is done with `evaluate.tune()` (GridSearchCV with `scoring="f1_macro"` and `cv=get_cv("strat")`), so every model is tuned in the same way. For fairness, each model is limited to about 50 hyperparameter combinations.
 
-## 5. Metrik
+## 5. Metrics
 
-Metrik utama untuk tuning dan pemilihan model adalah **Macro-F1**, karena memberi bobot sama pada setiap kelas sehingga kelas minoritas tidak tenggelam oleh Other_Faults.
+The primary metric for tuning and model selection is **Macro-F1**, because it gives every class the same weight, so the minority classes are not drowned out by Other_Faults.
 
-Metrik yang selalu dilaporkan: accuracy, balanced_accuracy, f1_macro, precision_macro, recall_macro, dan roc_auc_ovr (macro, one-vs-rest). Metrik per kelas (precision, recall, F1, support) disimpan di tabel terpisah.
+Metrics that are always reported: accuracy, balanced_accuracy, f1_macro, precision_macro, recall_macro, and roc_auc_ovr (macro, one-vs-rest). Per-class metrics (precision, recall, F1, support) are stored in separate tables.
 
-## 6. Format tabel hasil
+## 6. Result-table format
 
-Semua tabel dibuat lewat `evaluate.py`, jangan disusun manual.
+All tables are created through `evaluate.py`. Do not build them by hand.
 
-Tabel skor (`cv_...` dan `test_...`), satu baris per fold:
+Score tables (`cv_...` and `test_...`), one row per fold:
 
 ```
 model, scenario, imbalance, cv_type, split, repeat, fold,
 accuracy, balanced_accuracy, f1_macro, precision_macro, recall_macro, roc_auc_ovr, fit_time_s
 ```
 
-Tabel per kelas (`cvclass_...` dan `testclass_...`), satu baris per kelas per fold:
+Per-class tables (`cvclass_...` and `testclass_...`), one row per class per fold:
 
 ```
 model, scenario, imbalance, cv_type, split, repeat, fold,
 class_name, precision, recall, f1, support
 ```
 
-Format panjang ini dipilih agar semua file bisa digabung dengan `pd.concat` dan diringkas dengan `groupby` tanpa penyesuaian.
+This long format was chosen so that all files can be combined with `pd.concat` and summarised with `groupby` without any adjustment.
 
-## 7. Penamaan file
+## 7. File naming
 
-| Jenis | Pola | Contoh |
+| Type | Pattern | Example |
 |---|---|---|
-| Skor CV | `cv_{model}_{skenario}_{imbalance}_{cv_type}.csv` | `cv_rf_B_smote_strat.csv` |
-| Skor CV per kelas | `cvclass_{...}.csv` | `cvclass_rf_B_smote_strat.csv` |
-| Skor test | `test_{model}_{skenario}_{imbalance}.csv` | `test_rf_B_smote.csv` |
-| Skor test per kelas | `testclass_{...}.csv` | `testclass_rf_B_smote.csv` |
-| Hyperparameter terbaik | `params_{model}_{skenario}_{imbalance}.json` | `params_rf_B_smote.json` |
-| Model tersimpan | `{model}_{skenario}_{imbalance}.joblib` | `rf_B_smote.joblib` |
-| Grafik | `fig{nomor notebook}_{deskripsi}.png` | `fig06_shap_stains_xgb_B.png` |
+| CV scores | `cv_{model}_{scenario}_{imbalance}_{cv_type}.csv` | `cv_rf_B_smote_strat.csv` |
+| CV scores per class | `cvclass_{...}.csv` | `cvclass_rf_B_smote_strat.csv` |
+| Test scores | `test_{model}_{scenario}_{imbalance}.csv` | `test_rf_B_smote.csv` |
+| Test scores per class | `testclass_{...}.csv` | `testclass_rf_B_smote.csv` |
+| Best hyperparameters | `params_{model}_{scenario}_{imbalance}.json` | `params_rf_B_smote.json` |
+| Saved model | `{model}_{scenario}_{imbalance}.joblib` | `rf_B_smote.joblib` |
+| Figure | `fig{notebook number}_{description}.png` | `fig06_shap_stains_xgb_B.png` |
 
-Semua huruf kecil kecuali kode skenario (A/B/C/D). Gunakan garis bawah, bukan spasi atau tanda hubung.
+Everything is lowercase except the scenario code (A/B/C/D). Use underscores, not spaces or hyphens.
 
-## 8. Kepemilikan file
+## 8. File ownership
 
-Setiap file hanya diedit satu orang. Anggota lain boleh memanggil fungsinya atau membaca hasilnya; kalau butuh perubahan, minta ke pemiliknya.
+Each file is edited by one person only. Other members may call its functions or read its results. If a change is needed, ask the owner.
 
-| Anggota | File |
+| Member | Files |
 |---|---|
-| 1 | `src/config.py`, `src/data.py`, `src/features.py`, `src/pipeline.py`, `src/dev_stubs.py`, notebook 01, 03, 04d, `README.md`, `data/README.md`, `docs/konvensi.md`, `requirements.txt`, `.gitignore` |
-| 2 | Notebook 02 dan 06d, `docs/kamus_variabel.md`, slide final di `reports/slides/` |
-| 3 | `src/linear.py` (lr, knn), notebook 04a dan 06a, `docs/meeting_notes.md` |
-| 4 | `src/kernel_tree.py` (svm, dt), notebook 04b dan 06b |
-| 5 | `src/ensemble.py` (rf, xgb, permutation importance, SHAP), notebook 04c dan 06c |
-| 6 | `src/evaluate.py`, notebook 05a dan 05b, `docs/literature_review.md`, laporan di `reports/final-report/` |
+| 1 | `src/config.py`, `src/data.py`, `src/features.py`, `src/pipeline.py`, `src/dev_stubs.py`, notebooks 01, 03, 04d, `README.md`, `data/README.md`, `docs/konvensi.md`, `requirements.txt`, `.gitignore` |
+| 2 | Notebooks 02 and 06d, `docs/kamus_variabel.md`, final slides in `reports/slides/` |
+| 3 | `src/linear.py` (lr, knn), notebooks 04a and 06a, `docs/meeting_notes.md` |
+| 4 | `src/kernel_tree.py` (svm, dt), notebooks 04b and 06b |
+| 5 | `src/ensemble.py` (rf, xgb, permutation importance, SHAP), notebooks 04c and 06c |
+| 6 | `src/evaluate.py`, notebooks 05a and 05b, `docs/literature_review.md`, report in `reports/final-report/` |
 
-Nama fungsi, parameter, dan bentuk output di setiap file adalah kontrak. Isi fungsi boleh diubah pemiliknya kapan saja, tetapi kontraknya hanya boleh diubah lewat diskusi.
+Function names, parameters, and output formats in every file are a contract. The owner may change the body of a function at any time, but the contract may only change after a group discussion.
 
-Tabel importance hasil interpretasi memakai pola `imp_{method}_{model}_{scenario}_{imbalance}.csv` dengan kolom `model, scenario, imbalance, method, class_name, feature, importance` (method: coef, mdi, perm, shap).
+Importance tables from interpretation use the pattern `imp_{method}_{model}_{scenario}_{imbalance}.csv` with the columns `model, scenario, imbalance, method, class_name, feature, importance` (method: coef, mdi, perm, shap).
 
-## 9. Lingkungan
+## 9. Environment
 
-Gunakan Python 3.11 atau 3.12 dan instal library dari `requirements.txt` (versi sudah diuji kompatibel bersama). Disarankan memakai virtual environment:
+Use Python 3.11 or 3.12 and install the libraries from `requirements.txt` (the versions are tested together). The code also runs on Python 3.9. Python 3.13 is not supported. A virtual environment is recommended:
 
 ```bash
 python -m venv .venv
@@ -119,22 +119,24 @@ source .venv/bin/activate       # Mac/Linux
 pip install -r requirements.txt
 ```
 
-Notebook mengimpor modul dengan `from src import config, data, evaluate`. Jalankan Jupyter dari root repo, atau tambahkan root repo ke `sys.path` di sel pertama notebook.
+On macOS, XGBoost also needs `brew install libomp`.
 
-## 10. Keputusan teknis fondasi (Anggota 1)
+Notebooks import the modules with `from src import config, data, evaluate`. Run Jupyter from the repo root, or add the repo root to `sys.path` in the first cell of the notebook.
 
-Hal-hal berikut tidak tertulis di kontrak fungsi, tetapi memengaruhi cara anggota lain memakai fondasi.
+## 10. Technical decisions in the foundation (Member 1)
 
-| Keputusan | Alasan |
+The points below are not part of the function contracts, but they affect how the other members use the foundation.
+
+| Decision | Reason |
 |---|---|
-| `make_split()` tidak menimpa `train.csv`/`test.csv` jika isinya akan berbeda; jika sama, tidak terjadi apa-apa | Split hanya boleh ada satu versi. Menjalankan ulang notebook 01 tetap aman |
-| `train.csv`/`test.csv` tidak menyimpan index asli baris | Mengikuti kontrak (kolom sama dengan `load_raw()`); kebocoran dicek lewat irisan index sebelum disimpan dan irisan baris sesudahnya |
-| Outlier tidak dibuang | Nilai ekstrem luas/luminositas adalah ciri cacat besar. RobustScaler dipakai untuk lr/knn/svm; model pohon tidak sensitif skala |
-| `load_raw()` mengganti nama `K_Scratch` menjadi `K_Scatch` jika ada | Jaga-jaga jika ada yang memakai salinan dataset non-UCI (mis. Kaggle) |
-| `load_split()` dan `load_groups()` menjalankan assert ringan setiap dipanggil | Jumlah baris (1.552/389), jumlah fitur sesuai skenario, dan target tidak ikut menjadi fitur |
-| `get_features()` dan `get_param_grid()` mengembalikan salinan | Mengubah daftar/grid di notebook tidak ikut mengubah `config.py` atau file pemodel |
-| `get_param_grid()` menolak kunci tanpa prefix `clf__` | Kesalahan nama parameter langsung terlihat, bukan diam-diam diabaikan GridSearchCV |
-| `build_pipeline()` memasang `class_weight="balanced"` dulu, baru `params` | Jika suatu saat `class_weight` ikut di-tuning, nilai hasil tuning yang berlaku |
-| `src/dev_stubs.py` (model cadangan) hanya untuk notebook 03 | Uji pipeline bisa jalan sebelum `linear.py`/`kernel_tree.py`/`ensemble.py` selesai. Tidak boleh dipakai untuk hasil laporan |
-| Tabel deskriptif notebook 01 diberi awalan `data_` | `data_verifikasi_rumus.csv`, `data_outlier_iqr.csv`, `data_proporsi_kelas.csv`; tidak bentrok dengan pola `cv_/test_/params_/imp_` |
-| Label grup produksi dibuat dari data train saja di `load_groups()` | Grup hanya dipakai untuk CV di data train; data test tidak disentuh |
+| `make_split()` does not overwrite `train.csv`/`test.csv` if the new content would differ. If it is the same, nothing happens | Only one version of the split may exist. Re-running notebook 01 is always safe |
+| `train.csv`/`test.csv` do not store the original row index | Follows the contract (same columns as `load_raw()`). Leakage is checked through the index overlap before saving and the row overlap after saving |
+| Outliers are not removed | Extreme area/luminosity values are characteristics of large defects. RobustScaler is used for lr/knn/svm, and tree models are not sensitive to scale |
+| `load_raw()` renames `K_Scratch` to `K_Scatch` if it is present | A safeguard in case someone uses a non-UCI copy of the dataset (e.g. Kaggle) |
+| `load_split()` and `load_groups()` run light assertions on every call | Row counts (1,552/389), the number of features per scenario, and that the target is not included as a feature |
+| `get_features()` and `get_param_grid()` return copies | Changing a list or grid in a notebook does not change `config.py` or the modelling file |
+| `get_param_grid()` rejects keys without the `clf__` prefix | A wrong parameter name is reported at once instead of being silently ignored by GridSearchCV |
+| `build_pipeline()` sets `class_weight="balanced"` first and then applies `params` | If `class_weight` is ever tuned, the tuned value takes effect |
+| `src/dev_stubs.py` (fallback models) is only for notebook 03 | The pipeline test can run before `linear.py`/`kernel_tree.py`/`ensemble.py` are finished. It must not be used for reported results |
+| The descriptive tables of notebook 01 have the `data_` prefix | `data_verifikasi_rumus.csv`, `data_outlier_iqr.csv`, `data_proporsi_kelas.csv`. They do not clash with the `cv_/test_/params_/imp_` patterns |
+| Production-group labels are built from the training data only in `load_groups()` | The groups are only used for CV on the training data. The test data are not touched |

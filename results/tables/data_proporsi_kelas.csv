@@ -1,4 +1,4 @@
-target_name,train_n,test_n,train_%,test_%,selisih_%
+target_name,train_n,test_n,train_%,test_%,diff_%
 Pastry,126,32,8.12,8.23,0.11
 Z_Scratch,152,38,9.79,9.77,0.02
 K_Scatch,313,78,20.17,20.05,0.12
