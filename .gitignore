@@ -16,11 +16,14 @@ env/
 Thumbs.db
 desktop.ini
 
-# Model tersimpan bisa besar; commit hanya jika disepakati
+# Saved models can be large; commit only if the group agrees
 results/models/*.joblib
 
-# Rahasia lokal
+# Local secrets
 .env
 
-# CATATAN: data/raw/ dan data/processed/ SENGAJA tidak di-ignore.
-# Semua anggota harus memakai train.csv/test.csv yang persis sama.
+# NOTE: data/raw/ and data/processed/ are NOT ignored on purpose.
+# Every member must use exactly the same train.csv/test.csv.
+
+# Anaconda project metadata
+anaconda_projects/
