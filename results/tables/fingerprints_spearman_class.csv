@@ -1,4 +1,4 @@
-scenario,pasangan,class_name,rho
+scenario,pair,class_name,rho
 B,LR-RF,Pastry,0.15964912280701754
 B,LR-RF,Z_Scratch,-0.1842105263157895
 B,LR-RF,K_Scatch,-0.02982456140350877

@@ -1,0 +1,15 @@
+class_name,characteristic,features,main_feature,direction,median_class,median_other_classes,cliffs_delta,methods,n_methods,also_in_scenario_A
+Pastry,width,"Outside_X_Index, Log_X_Index",Outside_X_Index,low,0.0066,0.010700000000000001,-0.494,"LR, SHAP, DT",3,True
+Pastry,brightness,Minimum_of_Luminosity,Minimum_of_Luminosity,low,79.5,91.0,-0.232,"SHAP, DT",2,True
+Pastry,Y outline,Edges_Y_Index,Edges_Y_Index,high,1.0,0.9286,0.528,"LR, SHAP",2,True
+Pastry,orientation,Orientation_Index,Orientation_Index,high,0.6667,0.0548,0.712,"LR, SHAP",2,True
+Z_Scratch,empty share,Empty_Index,Empty_Index,high,0.45325000000000004,0.40590000000000004,0.28,"SHAP, DT",2,False
+K_Scatch,area,"SigmoidOfAreas, Sum_of_Luminosity, Pixels_Areas",Sum_of_Luminosity,high,648169.0,14997.0,0.834,"LR, SHAP, DT",3,True
+K_Scatch,edge distance,Edges_Index,Edges_Index,low,0.0602,0.3118,-0.514,"SHAP, DT",2,False
+K_Scatch,brightness,Minimum_of_Luminosity,Minimum_of_Luminosity,low,41.0,95.0,-0.594,"SHAP, DT",2,True
+K_Scatch,width,"Log_X_Index, Outside_X_Index",Outside_X_Index,high,0.1116,0.0088,0.823,"SHAP, DT",2,True
+Stains,area,"SigmoidOfAreas, Sum_of_Luminosity, Pixels_Areas, LogOfAreas",Pixels_Areas,low,16.5,183.5,-0.982,"LR, SHAP, DT",3,True
+Dirtiness,squareness,Square_Index,Square_Index,low,0.17265,0.5714,-0.774,"LR, SHAP, DT",3,True
+Dirtiness,brightness,Minimum_of_Luminosity,Minimum_of_Luminosity,high,106.0,89.0,0.353,"SHAP, DT",2,False
+Dirtiness,X outline,Edges_X_Index,Edges_X_Index,low,0.2601,0.6471,-0.635,"LR, SHAP",2,True
+Bumps,squareness,Square_Index,Square_Index,high,0.75,0.494,0.376,"SHAP, DT",2,True

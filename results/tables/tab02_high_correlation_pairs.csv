@@ -1,0 +1,8 @@
+feature_1,feature_2,r,formula_reason
+TypeOfSteel_A300,TypeOfSteel_A400,-1.0,"TypeOfSteel_A400 = 1 − TypeOfSteel_A300 (verified in notebook 01), so r = −1 by definition."
+Y_Minimum,Y_Maximum,1.0,"Y_Maximum = Y_Minimum + ΔY, and ΔY is small compared with the range of Y (millions), so r ≈ 1."
+X_Minimum,X_Maximum,0.9898,"X_Maximum = X_Minimum + ΔX, and ΔX is small compared with the range of X (0–1,705), so the two are almost identical."
+Pixels_Areas,Sum_of_Luminosity,0.9778,"Sum_of_Luminosity = area × mean luminosity per pixel (this ratio is used in Luminosity_Index); the mean moves in a narrow range (0–255), so the sum follows the area."
+Pixels_Areas,X_Perimeter,0.9687,"Both measure defect size; Pixels_Areas ≤ ΔX·ΔY (Empty_Index ≥ 0), so a large defect also has a large perimeter."
+X_Perimeter,Y_Perimeter,0.9293,Both are perimeter measures that grow with the same large defects (large defects dominate the tail of the distribution).
+X_Perimeter,Sum_of_Luminosity,0.913,"Linked through area: Sum_of_Luminosity ~ area, and area is highly correlated with X_Perimeter."
