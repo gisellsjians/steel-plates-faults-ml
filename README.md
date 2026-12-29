@@ -16,12 +16,12 @@ schemes (random CV vs production-grouped CV).
 
 | Member | Name | Role |
 |---|---|---|
-| 1 | Elena | Data & Pipeline |
-| 2 | _(fill in)_ | EDA & Data Description |
-| 3 | _(fill in)_ | Linear & Distance Models (LR, KNN) |
-| 4 | _(fill in)_ | Kernel & Tree Models (SVM, DT) |
-| 5 | _(fill in)_ | Ensemble Models (RF, XGBoost), permutation importance, SHAP |
-| 6 | _(fill in)_ | Evaluation & Literature |
+| 1 | Elena (022)| Data & Pipeline |
+| 2 | Alycia (034) | EDA & Data Description |
+| 3 | Annisa (038) | Linear & Distance Models (LR, KNN) |
+| 4 | Inessa (037) | Kernel & Tree Models (SVM, DT) |
+| 5 | Ghisele (005) | Ensemble Models (RF, XGBoost), permutation importance, SHAP |
+| 6 | Kiranna (014) | Evaluation & Literature |
 
 ## Installation
 
