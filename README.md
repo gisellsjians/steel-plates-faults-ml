@@ -1,27 +1,27 @@
-# Defect Shape or Production Context? Detecting Shortcut Learning in Steel Plate Fault Classification
+# Separating Defect Features from Production Context: A Shortcut Learning Analysis of Steel Plate Fault Classification
 
 Final project of the **Supervised Machine Learning** course, Department of Statistics, Institut Teknologi Sepuluh Nopember (ITS).
 
 ## Research question
 
 > Do classifiers recognize steel plate defects from their **physical characteristics**, or from the
-> **production context** in which they occur (steel type, plate thickness, conveyor line)?
+> **production context** in which they occur (steel type, plate thickness, conveyor length)?
 
 Prior studies on the Steel Plates Faults dataset focused on accuracy and used random validation.
 This project tests whether the production-context features act as a *shortcut* by comparing
-three feature scenarios (A: all features, B: physical only, C: context only) and two validation
-schemes (random CV vs production-grouped CV).
+four feature scenarios (A: all features, B: physical only, C: context only, D: physical + absolute
+coordinates, for the best ensemble model only)
 
 ## Members
 
 | Member | Name | Role |
 |---|---|---|
-| 1 | Elena (022)| Data & Pipeline |
-| 2 | Alycia (034) | EDA & Data Description |
-| 3 | Annisa (038) | Linear & Distance Models (LR, KNN) |
-| 4 | Inessa (037) | Kernel & Tree Models (SVM, DT) |
-| 5 | Ghisele (005) | Ensemble Models (RF, XGBoost), permutation importance, SHAP |
-| 6 | Kiranna (014) | Evaluation & Literature |
+| 1 | Elena Miska Faradisa (5052241022)| Data & Pipeline |
+| 2 | Alycia Zada (5052241034) | EDA & Data Description |
+| 3 | Annisa Maulida Zahro (5052241038) | Linear & Distance Models (LR, KNN) |
+| 4 | Inessa Regina Angelica Munda (5052241037) | Kernel & Tree Models (SVM, DT) |
+| 5 | Ghisele Valerin Sharent Milano (5052241005) | Ensemble Models (RF, XGBoost), permutation importance, SHAP |
+| 6 | Kiranna Indy (5052241014) | Evaluation & Literature |
 
 ## Installation
 
@@ -64,8 +64,7 @@ src/                 Shared code (see docs/konvensi.md for the owner of each fil
 notebooks/           Notebooks in run order, see below
 results/tables/      CV, test, hyperparameter, and importance tables
 results/figures/     PNG figures
-docs/                Conventions, variable dictionary, literature review, meeting notes
-reports/             Slides and final report
+docs/                Conventions and variable dictionary
 ```
 
 ## Notebook order
@@ -100,8 +99,11 @@ Final configuration in every scenario: XGBoost. Test-set Macro-F1 (389 rows, eva
 | B | 19 physical features | 0.684 (0.627–0.734) |
 | C | 3 production-context features | 0.689 (0.631–0.742) |
 
+Scenario D (19 physical features + 4 absolute coordinates, XGBoost) was evaluated with cross-validation
+only: Macro-F1 0.746 ± 0.023, compared with 0.814 in A and 0.689 in B.
+
 Three context features perform as well as the 19 physical features. Under production-grouped CV,
-Macro-F1 drops by 21–37% for every model (`results/tables/groupcv_banding.csv`).
+Macro-F1 drops by 21–37% for every model (`results/tables/groupcv_comparison.csv`).
 
 ## Dataset
 
