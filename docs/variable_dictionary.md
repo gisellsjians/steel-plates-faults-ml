@@ -18,7 +18,7 @@ UCI dataset *Steel Plates Faults*: 1,941 rows, 27 feature variables, 7 defect cl
 | `Pixels_Areas` | Defect size | Area of the defect, counted as the number of pixels. | - | Raw data | pixels |
 | `X_Perimeter` | Defect size | Perimeter measure of the defect in the X direction. | - | Raw data | pixels* |
 | `Y_Perimeter` | Defect size | Perimeter measure of the defect in the Y direction. | - | Raw data | pixels* |
-| `Sum_of_Luminosity` | Luminosity | Sum of the luminosity values of all pixels in the defect area. | - | Raw data | gray level × pixels* |
+| `Sum_of_Luminosity` | Luminosity | Sum of the luminosity values of all pixels in the defect area. | - | Raw data | gray level* |
 | `Minimum_of_Luminosity` | Luminosity | Lowest luminosity value in the defect area. | - | Raw data | gray level (0–255)* |
 | `Maximum_of_Luminosity` | Luminosity | Highest luminosity value in the defect area. | - | Raw data | gray level (0–255)* |
 | `Length_of_Conveyer` | Production context | Conveyor length recorded for the plate; used as the divisor in Edges_Index and Outside_X_Index. | - | Raw data | unknown |

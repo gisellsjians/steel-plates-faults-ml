@@ -1,28 +1,28 @@
-variable,group,description,formula,status,unit,note;;;
-"X_Minimum,Defect position,Smallest X coordinate of the defect area on the plate (left edge of the bounding box).,-,Raw data,pixels*,""Range 0–1,705.""";;;
-"X_Maximum,Defect position,Largest X coordinate of the defect area (right edge of the bounding box).,-,Raw data,pixels*,""Always ≤ Length_of_Conveyer (tested, 0 violations). ΔX = X_Maximum − X_Minimum.""";;;
-"Y_Minimum,Defect position,Smallest Y coordinate of the defect area (bottom edge of the bounding box).,-,Raw data,pixels*,""Range 6,712–12,987,661.""";;;
-Y_Maximum,Defect position,Largest Y coordinate of the defect area (top edge of the bounding box).,-,Raw data,pixels*,ΔY = Y_Maximum − Y_Minimum.;;;
-"Pixels_Areas,Defect size,""Area of the defect, counted as the number of pixels."",-,Raw data,pixels,""Range 2–152,655";" strongly right-skewed.""";;
-X_Perimeter,Defect size,Perimeter measure of the defect in the X direction.,-,Raw data,pixels*,Very high skewness.;;;
-Y_Perimeter,Defect size,Perimeter measure of the defect in the Y direction.,-,Raw data,pixels*,Highest skewness in the dataset.;;;
-Sum_of_Luminosity,Luminosity,Sum of the luminosity values of all pixels in the defect area.,-,Raw data,gray level × pixels*,Sum_of_Luminosity / Pixels_Areas = mean luminosity per pixel (used in Luminosity_Index).;;;
-Minimum_of_Luminosity,Luminosity,Lowest luminosity value in the defect area.,-,Raw data,gray level (0–255)*,Range 0–203.;;;
-Maximum_of_Luminosity,Luminosity,Highest luminosity value in the defect area.,-,Raw data,gray level (0–255)*,Range 37–253.;;;
-Length_of_Conveyer,Production context,Conveyor length recorded for the plate;" used as the divisor in Edges_Index and Outside_X_Index.,-,Raw data,unknown,""84 unique values (1,227–1,794). Together with Steel_Plate_Thickness and steel type, it carries the production line context.""";;
-"TypeOfSteel_A300,Production context,Binary indicator of steel type A300 (1 = A300).,-,Raw data,binary,""TypeOfSteel_A300 + TypeOfSteel_A400 = 1 in all 1,941 rows (verified).""";;;
-"TypeOfSteel_A400,Production context,Binary indicator of steel type A400 (1 = A400).,TypeOfSteel_A400 = 1 − TypeOfSteel_A300,Verified (identity),binary,""Perfectly redundant (r = −1), dropped in config.DROP_FEATURES.""";;;
-"Steel_Plate_Thickness,Production context,Thickness of the steel plate.,-,Raw data,unknown,""24 unique values (40–300). The data documentation does not state the unit, so it is not guessed.""";;;
-"Edges_Index,Derived,""Distance from the defect to the plate edge in the X direction, normalized by the conveyor length (0 = exactly at the edge, 1 = exactly in the middle)."",""2·min(X_Minimum, L − X_Maximum) / L"",Verified,unitless,L = Length_of_Conveyer. Max. difference 5.5×10⁻⁵ (effect of rounding to 4 decimals).";;;
-Empty_Index,Derived,Share of the bounding box that is not filled by defect pixels.,1 − Pixels_Areas / (ΔX·ΔY),Verified,unitless,Max. difference 5.5×10⁻⁵.;;;
-"Square_Index,Derived,How close the bounding box is to a square (1 = square).,""min(ΔX, ΔY) / max(ΔX, ΔY)"",Verified,unitless,Max. difference 5.5×10⁻⁵.";;;
-Outside_X_Index,Derived,Proportion of the plate width (X direction) covered by the defect.,ΔX / L,Verified,unitless,Max. difference 5.5×10⁻⁵.;;;
-Edges_X_Index,Derived,Ratio of the bounding box width to the X perimeter.,ΔX / X_Perimeter,Verified,unitless,Max. difference 5.5×10⁻⁵.;;;
-Edges_Y_Index,Derived,Ratio of the bounding box length to the Y perimeter.,ΔY / Y_Perimeter,Verified,unitless,Max. difference 5.5×10⁻⁵.;;;
-"Outside_Global_Index,Derived,""Marks the dominant direction of the bounding box: 1 if longer in Y, 0 if wider in X, 0.5 if equal."",1 if ΔY > ΔX"; 0 if ΔX > ΔY;" 0.5 if equal,Verified,unitless,""Only 3 unique values";" max. difference 0 (exact match). Despite its name, the index is not a proportion outside the plate."""
-LogOfAreas,Derived,Logarithm of the defect area.,log10(Pixels_Areas),Verified,log10(pixels),Max. difference 5.5×10⁻⁵.;;;
-Log_X_Index,Derived,Logarithm of the bounding box width.,log10(ΔX),Verified,log10(pixels)*,Max. difference 5.4×10⁻⁵.;;;
-Log_Y_Index,Derived,Logarithm of the bounding box length.,log10(ΔY),Verified,log10(pixels)*,Max. difference 5.4×10⁻⁵.;;;
-"Orientation_Index,Derived,""Orientation of the defect: positive if elongated along Y, negative if along X, 0 if square."",""(ΔY − ΔX) / max(ΔX, ΔY)"",Verified,unitless,Max. difference 5.5×10⁻⁵.";;;
-"Luminosity_Index,Derived,""Difference between the mean luminosity of the defect and the midpoint 128, normalized."",(Sum_of_Luminosity / Pixels_Areas − 128) / 128,Verified,unitless,Max. difference 5.5×10⁻⁵. The number 128 points to an 8-bit gray scale.";;;
-SigmoidOfAreas,Derived,Sigmoid function of the defect area;" saturates near 1 for large defects.,unknown (sigmoid of the area),Interpretation,unitless,""Range 0.119–1.0";" r = 0.878 with LogOfAreas, Spearman with area 0.98. Not a function of area alone: S ≥ 0.9999 starts at area 543, but S < 0.9999 still occurs at areas up to 1,170, so another variable is part of the formula.""";
+variable,group,description,formula,status,unit,note
+X_Minimum,Defect position,Smallest X coordinate of the defect area on the plate (left edge of the bounding box).,-,Raw data,pixels*,"Range 0–1,705."
+X_Maximum,Defect position,Largest X coordinate of the defect area (right edge of the bounding box).,-,Raw data,pixels*,"Always ≤ Length_of_Conveyer (tested, 0 violations). ΔX = X_Maximum − X_Minimum."
+Y_Minimum,Defect position,Smallest Y coordinate of the defect area (bottom edge of the bounding box).,-,Raw data,pixels*,"Range 6,712–12,987,661."
+Y_Maximum,Defect position,Largest Y coordinate of the defect area (top edge of the bounding box).,-,Raw data,pixels*,ΔY = Y_Maximum − Y_Minimum.
+Pixels_Areas,Defect size,"Area of the defect, counted as the number of pixels.",-,Raw data,pixels,"Range 2–152,655; strongly right-skewed."
+X_Perimeter,Defect size,Perimeter measure of the defect in the X direction.,-,Raw data,pixels*,Very high skewness.
+Y_Perimeter,Defect size,Perimeter measure of the defect in the Y direction.,-,Raw data,pixels*,Highest skewness in the dataset.
+Sum_of_Luminosity,Luminosity,Sum of the luminosity values of all pixels in the defect area.,-,Raw data,gray level*,Sum_of_Luminosity / Pixels_Areas = mean luminosity per pixel (used in Luminosity_Index).
+Minimum_of_Luminosity,Luminosity,Lowest luminosity value in the defect area.,-,Raw data,gray level (0–255)*,Range 0–203.
+Maximum_of_Luminosity,Luminosity,Highest luminosity value in the defect area.,-,Raw data,gray level (0–255)*,Range 37–253.
+Length_of_Conveyer,Production context,Conveyor length recorded for the plate; used as the divisor in Edges_Index and Outside_X_Index.,-,Raw data,unknown,"84 unique values (1,227–1,794). Together with Steel_Plate_Thickness and steel type, it carries the production line context."
+TypeOfSteel_A300,Production context,Binary indicator of steel type A300 (1 = A300).,-,Raw data,binary,"TypeOfSteel_A300 + TypeOfSteel_A400 = 1 in all 1,941 rows (verified)."
+TypeOfSteel_A400,Production context,Binary indicator of steel type A400 (1 = A400).,TypeOfSteel_A400 = 1 − TypeOfSteel_A300,Verified (identity),binary,"Perfectly redundant (r = −1), dropped in config.DROP_FEATURES."
+Steel_Plate_Thickness,Production context,Thickness of the steel plate.,-,Raw data,unknown,"24 unique values (40–300). The data documentation does not state the unit, so it is not guessed."
+Edges_Index,Derived,"Distance from the defect to the plate edge in the X direction, normalized by the conveyor length (0 = exactly at the edge, 1 = exactly in the middle).","2·min(X_Minimum, L − X_Maximum) / L",Verified,unitless,L = Length_of_Conveyer. Max. difference 5.5×10⁻⁵ (effect of rounding to 4 decimals).
+Empty_Index,Derived,Share of the bounding box that is not filled by defect pixels.,1 − Pixels_Areas / (ΔX·ΔY),Verified,unitless,Max. difference 5.5×10⁻⁵.
+Square_Index,Derived,How close the bounding box is to a square (1 = square).,"min(ΔX, ΔY) / max(ΔX, ΔY)",Verified,unitless,Max. difference 5.5×10⁻⁵.
+Outside_X_Index,Derived,Proportion of the plate width (X direction) covered by the defect.,ΔX / L,Verified,unitless,Max. difference 5.5×10⁻⁵.
+Edges_X_Index,Derived,Ratio of the bounding box width to the X perimeter.,ΔX / X_Perimeter,Verified,unitless,Max. difference 5.5×10⁻⁵.
+Edges_Y_Index,Derived,Ratio of the bounding box length to the Y perimeter.,ΔY / Y_Perimeter,Verified,unitless,Max. difference 5.5×10⁻⁵.
+Outside_Global_Index,Derived,"Marks the dominant direction of the bounding box: 1 if longer in Y, 0 if wider in X, 0.5 if equal.",1 if ΔY > ΔX; 0 if ΔX > ΔY; 0.5 if equal,Verified,unitless,"Only 3 unique values; max. difference 0 (exact match). Despite its name, the index is not a proportion outside the plate."
+LogOfAreas,Derived,Logarithm of the defect area.,log10(Pixels_Areas),Verified,log10(pixels),Max. difference 5.5×10⁻⁵.
+Log_X_Index,Derived,Logarithm of the bounding box width.,log10(ΔX),Verified,log10(pixels)*,Max. difference 5.4×10⁻⁵.
+Log_Y_Index,Derived,Logarithm of the bounding box length.,log10(ΔY),Verified,log10(pixels)*,Max. difference 5.4×10⁻⁵.
+Orientation_Index,Derived,"Orientation of the defect: positive if elongated along Y, negative if along X, 0 if square.","(ΔY − ΔX) / max(ΔX, ΔY)",Verified,unitless,Max. difference 5.5×10⁻⁵.
+Luminosity_Index,Derived,"Difference between the mean luminosity of the defect and the midpoint 128, normalized.",(Sum_of_Luminosity / Pixels_Areas − 128) / 128,Verified,unitless,Max. difference 5.5×10⁻⁵. The number 128 points to an 8-bit gray scale.
+SigmoidOfAreas,Derived,Sigmoid function of the defect area; saturates near 1 for large defects.,unknown (sigmoid of the area),Interpretation,unitless,"Range 0.119–1.0; r = 0.878 with LogOfAreas, Spearman with area 0.98. Not a function of area alone: S ≥ 0.9999 starts at area 543, but S < 0.9999 still occurs at areas up to 1,170, so another variable is part of the formula."
