@@ -47,7 +47,7 @@ UCI dataset *Steel Plates Faults*: 1,941 rows, 27 feature variables, 7 defect cl
 |---|---|
 | `X_Minimum` | Range 0–1,705. |
 | `X_Maximum` | Always ≤ Length_of_Conveyer (tested, 0 violations). ΔX = X_Maximum − X_Minimum. |
-| `Y_Minimum` | Range 6,712–12,987,660. |
+| `Y_Minimum` | Range 6,712–12,987,661. |
 | `Y_Maximum` | ΔY = Y_Maximum − Y_Minimum. |
 | `Pixels_Areas` | Range 2–152,655; strongly right-skewed. |
 | `X_Perimeter` | Very high skewness. |

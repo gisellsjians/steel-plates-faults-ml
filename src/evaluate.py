@@ -88,8 +88,8 @@ TEST_KINDS = ("test", "testclass")                # config.TEST_PATTERN
 class RepeatedStratifiedGroupKFold:
     """StratifiedGroupKFold repeated with different seeds (RANDOM_STATE + r).
 
-    sklearn does not provide a repeated version. It is used so that group CV (04d)
-    also yields 15 scores and is comparable with random CV (5 folds x 3 repeats).
+    sklearn does not provide a repeated version. Optional: with repeats=3 it yields
+    15 scores. Notebook 04d uses repeats=1 (5 scores).
     """
 
     def __init__(self, n_splits=config.CV_FOLDS, n_repeats=1, random_state=config.RANDOM_STATE):
