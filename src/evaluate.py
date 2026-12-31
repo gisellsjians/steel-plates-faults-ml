@@ -6,7 +6,7 @@ All result tables must be created through these functions so that their format i
 Function names, parameters, and output shapes are a contract.
 
 All values (seed, folds, classes, metrics, table columns, file name patterns) are taken
-from src/config.py. Table formats follow docs/konvensi.md sections 6 and 7.
+from src/config.py. Table formats follow docs/conventions.md.md sections 6 and 7.
 
 Contract functions (model/scenario/imbalance MUST be passed as keywords):
     get_cv(cv_type, repeats)
@@ -137,7 +137,7 @@ def get_cv(cv_type: str = "strat", repeats: int = 1):
 # ---------------------------------------------------------------------------
 def _fit_params(model: str, imbalance: str, y) -> dict:
     """xgb has no class_weight. For xgb + cw a balanced sample_weight is used
-    (see pipeline.build_pipeline and konvensi section 4)."""
+    (see pipeline.build_pipeline and conventions section 4)."""
     if model == "xgb" and imbalance == "cw":
         return {f"{config.STEP_CLF}__sample_weight":
                 compute_sample_weight("balanced", np.asarray(y))}

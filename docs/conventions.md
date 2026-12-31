@@ -1,4 +1,4 @@
-# Tested together on Python 3.12 (Python 3.11 is also supported)
+# Project Conventions
 
 This document lists the shared decisions that every member must follow. The values are stored in `src/config.py`. Any change must first be agreed in the group.
 
@@ -97,8 +97,8 @@ Each file is edited by one person only. Other members may call its functions or 
 
 | Member | Files |
 |---|---|
-| 1 | `src/config.py`, `src/data.py`, `src/features.py`, `src/pipeline.py`, `src/dev_stubs.py`, notebooks 01, 03, 04d, `README.md`, `data/README.md`, `docs/konvensi.md`, `requirements.txt`, `.gitignore` |
-| 2 | Notebooks 02 and 06d, `docs/kamus_variabel.md` |
+| 1 | `src/config.py`, `src/data.py`, `src/features.py`, `src/pipeline.py`, `src/dev_stubs.py`, notebooks 01, 03, 04d, `README.md`, `data/README.md`, `docs/conventions.md`, `requirements.txt`, `.gitignore` |
+| 2 | Notebooks 02 and 06d, `docs/variable_dictionary.md` |
 | 3 | `src/linear.py` (lr, knn), notebooks 04a and 06a |
 | 4 | `src/kernel_tree.py` (svm, dt), notebooks 04b and 06b |
 | 5 | `src/ensemble.py` (rf, xgb, permutation importance, SHAP), notebooks 04c and 06c |
@@ -138,5 +138,5 @@ The points below are not part of the function contracts, but they affect how the
 | `get_param_grid()` rejects keys without the `clf__` prefix | A wrong parameter name is reported at once instead of being silently ignored by GridSearchCV |
 | `build_pipeline()` sets `class_weight="balanced"` first and then applies `params` | If `class_weight` is ever tuned, the tuned value takes effect |
 | `src/dev_stubs.py` (fallback models) is only for notebook 03 | The pipeline test can run before `linear.py`/`kernel_tree.py`/`ensemble.py` are finished. It must not be used for reported results |
-| The descriptive tables of notebook 01 have the `data_` prefix | `data_formula_verification`, `data_outlier_iqr.csv`, `data_class_proportions`. They do not clash with the `cv_/test_/params_/imp_` patterns |
+| The descriptive tables of notebook 01 have the `data_` prefix | `data_formula_verification.csv`, `data_outlier_iqr.csv`, `data_class_proportions.csv`. They do not clash with the `cv_/test_/params_/imp_` patterns |
 | Production-group labels are built from the training data only in `load_groups()` | The groups are only used for CV on the training data. The test data are not touched |

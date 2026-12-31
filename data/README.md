@@ -35,7 +35,7 @@ The split is stratified on the target with `random_state=42`.
 - No missing values and no duplicates. Every row has exactly one label.
 - `TypeOfSteel_A400` = 1 − `TypeOfSteel_A300`, so A400 is dropped from all scenarios.
 
-Each variable is described in `docs/kamus_variabel.md`.
+Each variable is described in `docs/variable_dictionary.md`.
 
 ## Citation (IEEE)
 

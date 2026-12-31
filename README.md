@@ -10,7 +10,8 @@ Final project of the **Supervised Machine Learning** course, Department of Stati
 Prior studies on the Steel Plates Faults dataset focused on accuracy and used random validation.
 This project tests whether the production-context features act as a *shortcut* by comparing
 four feature scenarios (A: all features, B: physical only, C: context only, D: physical + absolute
-coordinates, for the best ensemble model only)
+coordinates, for the best ensemble model only) and two validation schemes (random CV vs
+production-grouped CV).
 
 ## Members
 
@@ -60,7 +61,7 @@ pipe = pipeline.build_pipeline("rf", "smote")              # model x imbalance s
 ```
 data/raw/            Original UCI data (never modified)
 data/processed/      train.csv and test.csv (created once in notebook 01)
-src/                 Shared code (see docs/konvensi.md for the owner of each file)
+src/                 Shared code (see docs/conventions.md for the owner of each file)
 notebooks/           Notebooks in run order, see below
 results/tables/      CV, test, hyperparameter, and importance tables
 results/figures/     PNG figures
@@ -85,7 +86,7 @@ Run the notebooks in this order. Each phase uses the results of the phase before
 | 4 · Interpretation | `06a_interpret_linear` | Member 3 | LR coefficients |
 | | `06b_interpret_tree` | Member 4 | Decision rules and MDI |
 | | `06c_interpret_ensemble` | Member 5 | Permutation importance and SHAP |
-| | `06d_sidik_jari` | Member 2 | Defect fingerprints across methods |
+| | `06d_defect_fingerprints` | Member 2 | Defect fingerprints across methods |
 
 Notebooks 01 and 03 must run (and pass) before Phase 2 starts.
 
