@@ -80,4 +80,4 @@ UCI dataset *Steel Plates Faults*: 1,941 rows, 27 feature variables, 7 defect cl
 - `TypeOfSteel_A400` = 1 − `TypeOfSteel_A300` (verified identity), so only 26 effective features enter the modelling (scenario A).
 - The production context features (`Length_of_Conveyer`, `TypeOfSteel_*`, `Steel_Plate_Thickness`) carry information about the production line, not about the shape of the defect; see Section 6 of `02_eda.ipynb`.
 
-Verification source: `results/tables/data_verifikasi_rumus.csv` (Member 1).
+Verification source: `results/tables/data_formula_verification` (Member 1).
