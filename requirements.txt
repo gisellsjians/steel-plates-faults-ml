@@ -1,4 +1,4 @@
-# Diuji bersama di Python 3.12 (Python 3.11 juga didukung)
+# Tested together on Python 3.12 (Python 3.11 is also supported)
 numpy==1.26.4
 pandas==2.2.3
 scikit-learn==1.5.2
