@@ -1,7 +1,7 @@
 
 """
-Pemilik: Anggota 3. Model LR & KNN beserta interpretasinya.
-Anggota lain hanya MEMANGGIL fungsi di sini, tidak mengedit.
+Owner: Member 3. LR & KNN models and their interpretation.
+Other members only CALL the functions here; they do not edit them.
 """
 
 import pandas as pd
@@ -13,22 +13,22 @@ from src import config
 
 def get_model(model_code: str):
     """
-    Mengembalikan model berdasarkan kode model.
+    Return the model for a model code.
 
     Parameters
     ----------
     model_code : str
-        Kode model, yaitu 'lr' atau 'knn'.
+        Model code, either 'lr' or 'knn'.
 
     Returns
     -------
     estimator
-        Logistic Regression atau KNN.
+        Logistic Regression or KNN.
 
     Raises
     ------
     ValueError
-        Jika kode model tidak dikenali.
+        If the model code is not recognized.
     """
     if model_code == "lr":
         return LogisticRegression(max_iter=5000)
@@ -38,14 +38,14 @@ def get_model(model_code: str):
 
     else:
         raise ValueError(
-            f"Model '{model_code}' tidak dikenal. "
-            "Gunakan 'lr' atau 'knn'."
+            f"Model '{model_code}' is not recognized. "
+            "Use 'lr' or 'knn'."
         )
 
 
-# Grid parameter untuk hyperparameter tuning.
-# Semua kunci menggunakan prefix clf__ karena
-# model berada pada step bernama 'clf' dalam pipeline.
+# Parameter grids for hyperparameter tuning.
+# All keys use the clf__ prefix because
+# the model is the pipeline step named 'clf'.
 
 PARAM_GRIDS: dict[str, dict] = {
     "lr": {
@@ -67,48 +67,48 @@ def lr_coefficients(
     imbalance: str
 ) -> pd.DataFrame:
     """
-    Mengambil koefisien Logistic Regression per kelas dan fitur.
+    Extract the Logistic Regression coefficients per class and feature.
 
     Parameters
     ----------
     pipe : Pipeline
-        Pipeline yang sudah dilatih.
+        Fitted pipeline.
     feature_names : list
-        Nama-nama fitur yang digunakan model.
+        Names of the features used by the model.
     scenario : str
-        Skenario eksperimen.
+        Experiment scenario.
     imbalance : str
-        Metode penanganan imbalance.
+        Imbalance-handling method.
 
     Returns
     -------
     pd.DataFrame
-        Tabel koefisien dengan kolom config.IMP_COLUMNS.
+        Coefficient table with the columns config.IMP_COLUMNS.
     """
 
-    # Mengambil model Logistic Regression dari step clf.
+    # Get the Logistic Regression model from the clf step.
     clf = pipe.named_steps["clf"]
 
-    # Mengambil koefisien dan label kelas.
+    # Get the coefficients and class labels.
     coefficients = clf.coef_
     classes = clf.classes_
 
-    # Memastikan jumlah fitur sesuai.
+    # Check that the number of features matches.
     if len(feature_names) != coefficients.shape[1]:
         raise ValueError(
-            "Jumlah feature_names tidak sesuai dengan jumlah "
-            "koefisien model."
+            "The number of feature_names does not match the number "
+            "of model coefficients."
         )
 
-    # Memastikan jumlah kelas sesuai dengan baris koefisien.
+    # Check that the number of classes matches the coefficient rows.
     if len(classes) != coefficients.shape[0]:
         raise ValueError(
-            "Jumlah kelas tidak sesuai dengan jumlah baris koefisien."
+            "The number of classes does not match the number of coefficient rows."
         )
 
     rows = []
 
-    # Mengambil koefisien untuk setiap kelas dan fitur.
+    # Collect the coefficient for every class and feature.
     for class_idx, class_name in enumerate(classes):
         for feature_idx, feature in enumerate(feature_names):
 
@@ -117,11 +117,11 @@ def lr_coefficients(
                 "scenario": scenario,
                 "imbalance": imbalance,
                 "method": "coef",
-                # classes_ berisi kode 0-6; ubah ke nama kelas (Pastry, Z_Scratch, ...)
+                # classes_ holds the codes 0-6; map them to class names (Pastry, Z_Scratch, ...)
                 "class_name": config.CLASS_NAMES[int(class_name)],
                 "feature": feature,
                 "importance": float(coefficients[class_idx, feature_idx])
             })
 
-    # Mengembalikan DataFrame sesuai struktur kolom config.
+    # Return a DataFrame with the column structure from config.
     return pd.DataFrame(rows, columns=config.IMP_COLUMNS)
