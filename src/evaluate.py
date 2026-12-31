@@ -6,7 +6,7 @@ All result tables must be created through these functions so that their format i
 Function names, parameters, and output shapes are a contract.
 
 All values (seed, folds, classes, metrics, table columns, file name patterns) are taken
-from src/config.py. Table formats follow docs/conventions.md.md sections 6 and 7.
+from src/config.py. Table formats follow docs/conventions.md sections 6 and 7.
 
 Contract functions (model/scenario/imbalance MUST be passed as keywords):
     get_cv(cv_type, repeats)
